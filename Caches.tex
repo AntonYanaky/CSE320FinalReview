@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\begin{document}
+
+\begin{center}
+    \Large \textbf{Caches}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{enumerate}
+
+    % Question 1: Cache Table Lookup (Set-Associative)
+    \item Assume the cache currently contains the data specified in \textbf{Cache Table A}. If the CPU requests memory address \texttt{0x5B}, what block will be accessed and will it be a hit or a miss?
+    \begin{enumerate}
+        \item A. Block 4: Hit
+        \item B. Block 5: Miss
+        \item C. Block 2: Hit
+        \item D. Block 4: Miss
+        \item E. Block 5: Hit
+    \end{enumerate}
+
+    % Question 2: Matrix Multiplication Miss Rate
+    \item Analyze the cache miss rate for the function provided in \textbf{Code Snippet 1}. Assume the matrix elements are 4-byte \texttt{int}s, the cache block size is 32 bytes, and the cache is not large enough to hold multiple rows of any matrix. What is the expected number of cache misses per \textit{inner loop iteration} for arrays \texttt{A}, \texttt{B}, and \texttt{C} respectively?
+    \begin{enumerate}
+        \item A. A: 0.125, B: 1.0, C: 0.0
+        \item B. A: 0.125, B: 0.125, C: 0.0
+        \item C. A: 1.0, B: 0.125, C: 1.0
+        \item D. A: 0.0, B: 0.25, C: 0.25
+        \item E. A: 0.125, B: 0.125, C: 0.125
+    \end{enumerate}
+
+    % Question 3: Average Memory Access Time
+    \item Calculate the Average Memory Access Time (AMAT) for a system with the following cache hierarchy performance metrics:
+    \begin{itemize}
+        \item \textbf{L1 Cache:} Hit time = 2 cycles, Miss rate = 5\%
+        \item \textbf{L2 Cache:} Hit time = 10 cycles, \textit{Local} miss rate = 20\%
+        \item \textbf{L3 Cache:} Hit time = 30 cycles, \textit{Local} miss rate = 10\%
+        \item \textbf{Main Memory:} Miss penalty = 200 cycles
+    \end{itemize}
+    \begin{enumerate}
+        \item A. 3.0 cycles
+        \item B. 4.5 cycles
+        \item C. 12.0 cycles
+        \item D. 2.5 cycles
+        \item E. 5.1 cycles
+    \end{enumerate}
+
+    % Question 4: Cache Table B - Eviction analysis
+    \item Based on \textbf{Cache Table B}, which of the following memory addresses would result in a cache miss that \textit{evicts} the current contents of Block 2?
+    \begin{enumerate}
+        \item A. \texttt{0xD3}
+        \item B. \texttt{0x70}
+        \item C. \texttt{0x18}
+        \item D. \texttt{0x60}
+        \item E. \texttt{0xEA}
+    \end{enumerate}
+
+    % Question 5: Memory Hierarchy "Big Idea"
+    \item Which of the following statements best describes the "Big Idea" behind memory hierarchies?
+    \begin{enumerate}
+        \item A. To ensure all data is always available in the fastest possible storage device at all times.
+        \item B. To provide a large pool of storage that costs as much as the cheapest storage, but serves data at the rate of the fastest storage.
+        \item C. To minimize the total amount of memory required by a system by using smaller, faster devices for frequently accessed data.
+        \item D. To simplify memory management for the operating system by abstracting away the different storage levels.
+        \item E. To allow programs to explicitly control which data resides in which level of the memory hierarchy for optimal performance.
+    \end{enumerate}
+
+    % Question 6: Blocking Optimization Limit
+    \item You are writing a blocked matrix multiplication function for matrices consisting of 4-byte \texttt{int}s. Your target CPU has a 12 KB L1 data cache. Following the heuristic discussed in class that 3 blocks should fit into the cache simultaneously to minimize misses ($3B^2 < C$), what is the largest integer block dimension $B$ you can choose?
+    \begin{enumerate}
+        \item A. 30
+        \item B. 31
+        \item C. 32
+        \item D. 63
+        \item E. 64
+    \end{enumerate}
+
+    % Question 7: Cache Table A - State change
+    \item A CPU requests memory address \texttt{0x1E}. Based on \textbf{Cache Table A}, what is the outcome of this memory access?
+    \begin{enumerate}
+        \item A. Hit in Block 6
+        \item B. Hit in Block 7
+        \item C. Miss, and the new data will be loaded into Block 6
+        \item D. Miss, and the new data will be loaded into Block 7, evicting the old data
+        \item E. Miss, and the new data will be loaded into Block 5
+    \end{enumerate}
+
+    % Question 8: Cache Architectures (conceptual)
+    \item Which of the following statements about cache architectures is TRUE?
+    \begin{enumerate}
+        \item A. In a Direct Mapped cache, any RAM address can be stored in any cache block.
+        \item B. A Fully Associative cache has a "Lines = 1" property, meaning each set contains only one cache line.
+        \item C. A Set-Associative cache is considered a "middle ground" between Direct Mapped and Fully Associative architectures.
+        \item D. Increasing the number of sets in a cache always reduces the hit time.
+        \item E. In a Fully Associative cache, an address's set index is determined by a hash function of its tag bits.
+    \end{enumerate}
+
+    % Question 9: Cache Table Lookup (Direct-Mapped)
+    \item Assume the cache currently contains the data specified in \textbf{Cache Table B}. If the CPU requests memory address \texttt{0xD3}, what block will be accessed and will it be a hit or a miss?
+    \begin{enumerate}
+        \item A. Block 2: Miss
+        \item B. Block 3: Hit
+        \item C. Block 0: Miss
+        \item D. Block 6: Hit
+        \item E. Block 2: Hit
+    \end{enumerate}
+
+    % Question 10: Dirty bit
+    \item In a write-back cache, a "dirty bit" is associated with each cache line. What is the primary purpose of this bit?
+    \begin{enumerate}
+        \item A. To indicate if the data in the cache line has been modified and differs from main memory.
+        \item B. To mark the cache line as recently used for LRU replacement.
+        \item C. To signify that the cache line contains invalid data.
+        \item D. To prioritize which cache line to evict first based on its age.
+        \item E. To protect the cache line from unauthorized writes by other processes.
+    \end{enumerate}
+
+    % Question 11: Address Partitioning
+    \item A system uses 16-bit physical addresses. It has a 4KB cache that is 4-way set-associative with 32-byte blocks. How many bits are allocated for the tag, set index, and block offset, respectively?
+    \begin{enumerate}
+        \item A. Tag: 6 bits, Set: 5 bits, Offset: 5 bits
+        \item B. Tag: 5 bits, Set: 6 bits, Offset: 5 bits
+        \item C. Tag: 7 bits, Set: 4 bits, Offset: 5 bits
+        \item D. Tag: 4 bits, Set: 7 bits, Offset: 5 bits
+        \item E. Tag: 6 bits, Set: 4 bits, Offset: 6 bits
+    \end{enumerate}
+
+    % Question 12: Reverse Cache Table Lookup
+    \item Assume the cache currently contains the data specified in \textbf{Cache Table A}. A memory read is performed and results in a cache hit in \textbf{Block 7}. Which of the following 8-bit hexadecimal addresses could have caused this hit?
+    \begin{enumerate}
+        \item A. \texttt{0x4D}
+        \item B. \texttt{0x3F}
+        \item C. \texttt{0x9C}
+        \item D. \texttt{0x43}
+        \item E. \texttt{0x7B}
+    \end{enumerate}
+
+\end{enumerate}
+
+\newpage
+\section*{Reference Material}
+
+\subsection*{Code Snippet 1}
+\begin{verbatim}
+void matrix_op(int **A, int **B, int **C, int N) {
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            int sum = 0;
+            for (int k = 0; k < N; k++) {
+                sum += A[i][k] * B[j][k]; // Inner loop access patterns
+            }
+            C[i][j] = sum; // Access pattern for C
+        }
+    }
+}
+\end{verbatim}
+
+\vspace{1cm}
+
+\subsection*{Cache Table A}
+\textbf{Format:} 4 bits of tag, 2 bits of set, 2 bits of block offset (8-bit address total). 2-way set associative.
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Cache Table A}} \\
+\hline
+\textbf{Block Number} & \textbf{Set} & \textbf{Valid} & \textbf{Tag} \\
+\hline
+0 & 0 & 1 & 2 \\
+\hline
+1 & 0 & 0 & 0 \\
+\hline
+2 & 1 & 1 & 7 \\
+\hline
+3 & 1 & 1 & 3 \\
+\hline
+4 & 2 & 1 & 5 \\
+\hline
+5 & 2 & 0 & 1 \\
+\hline
+6 & 3 & 0 & 9 \\
+\hline
+7 & 3 & 1 & 4 \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{1cm}
+
+\subsection*{Cache Table B}
+\textbf{Format:} 3 bits of tag, 2 bits of set, 3 bits of block offset (8-bit address total). Direct-mapped.
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Cache Table B}} \\
+\hline
+\textbf{Block Number} & \textbf{Set} & \textbf{Valid} & \textbf{Tag} \\
+\hline
+0 & 0 & 1 & 3 \\
+\hline
+1 & 1 & 0 & 2 \\
+\hline
+2 & 2 & 1 & 6 \\
+\hline
+3 & 3 & 1 & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+\newpage
+\section*{Answer Key \& Explanations (For Instructor Only)}
+\begin{itemize}
+    \item \textbf{1. A} - Address \texttt{0x5B} is \texttt{0101 1011} in binary. Based on Cache Table A's format (4 tag, 2 set, 2 offset): Tag = \texttt{0101} (5), Set = \texttt{10} (2), Offset = \texttt{11} (3). Looking at Set 2 in the table, Block 4 has Valid = 1 and Tag = 5. Since the tags match and the block is valid, it is a hit in Block 4.
+    
+    \item \textbf{2. B} - The inner loop variable is \texttt{k}. 
+    \begin{itemize}
+        \item Array A is accessed as \texttt{A[i][k]}. Since \texttt{i} is fixed in the inner loop and \texttt{k} increments by 1, this is a contiguous stride-1 access. With 32-byte blocks and 4-byte ints, there are 8 elements per block. Miss rate = 1/8 = 0.125.
+        \item Array B is accessed as \texttt{B[j][k]}. \texttt{j} is fixed in the inner loop and \texttt{k} increments by 1. This is also a contiguous stride-1 access. Miss rate = 1/8 = 0.125.
+        \item Array C is accessed as \texttt{C[i][j]}, which is completely independent of \texttt{k} and is only written to once after the inner loop finishes. Misses per inner loop iteration = 0.0.
+    \end{itemize}
+    
+    \item \textbf{3. A} - AMAT = $L1_{hit} + L1_{miss} \times (L2_{hit} + L2_{miss} \times (L3_{hit} + L3_{miss} \times Mem_{pen}))$. \\
+    AMAT = $2 + 0.05 \times (10 + 0.20 \times (30 + 0.10 \times 200))$ \\
+    AMAT = $2 + 0.05 \times (10 + 0.20 \times (30 + 20))$ \\
+    AMAT = $2 + 0.05 \times (10 + 0.20 \times 50)$ \\
+    AMAT = $2 + 0.05 \times (10 + 10)$ \\
+    AMAT = $2 + 0.05 \times 20 = 2 + 1 = 3.0$ cycles.
+    
+    \item \textbf{4. B} - To evict Block 2, the address must map to Set 2 but have a tag different from 6 (the current valid tag). Set 2 is binary \texttt{10}. 
+    \begin{itemize}
+        \item \texttt{0xD3} = \texttt{11010011} $\rightarrow$ Tag 6, Set 2. This is a hit (no eviction).
+        \item \texttt{0x70} = \texttt{01110000} $\rightarrow$ Tag 3, Set 2. This is a miss in Set 2. Since Block 2 is the only block in Set 2 (direct-mapped), it will be evicted.
+        \item \texttt{0x18} = \texttt{00011000} $\rightarrow$ Tag 0, Set 3. Maps to Set 3.
+        \item \texttt{0x60} = \texttt{01100000} $\rightarrow$ Tag 3, Set 0. Maps to Set 0.
+        \item \texttt{0xEA} = \texttt{11101010} $\rightarrow$ Tag 7, Set 1. Maps to Set 1 (which is currently invalid, so it fills without evicting valid data).
+    \end{itemize}
+    
+    \item \textbf{5. B} - As per the slides, the "Big Idea" of memory hierarchies is to create a large pool of storage that costs as much as the cheap storage near the bottom, but serves data to programs at the rate of the fast storage near the top.
+    
+    \item \textbf{6. B} - Cache size $C$ in elements = $12 \text{ KB} / 4 \text{ bytes} = (12 \times 1024) / 4 = 3072$ elements. The inequality is $3B^2 < 3072 \implies B^2 < 1024$. Taking the square root gives $B < 32$. The largest integer block dimension $B$ that satisfies this condition is 31.
+    
+    \item \textbf{7. C} - Address \texttt{0x1E} is \texttt{0001 1110} in binary. Based on Cache Table A's format (4 tag, 2 set, 2 offset): Tag = \texttt{0001} (1), Set = \texttt{11} (3), Offset = \texttt{10} (2). Looking at Set 3, we have Block 6 (Valid=0, Tag=9) and Block 7 (Valid=1, Tag=4). The requested Tag (1) does not match the valid Tag (4), so it is a miss. Because Block 6 is currently invalid, the cache will load the new data into the empty Block 6 rather than evicting the valid data in Block 7.
+    
+    \item \textbf{8. C} -
+    \begin{itemize}
+        \item A. In a Direct Mapped cache, each RAM address maps to exactly one specific cache block.
+        \item B. A Fully Associative cache has "Sets = 1", meaning all cache lines are in a single set, allowing any RAM address to be stored in any cache block. "Lines = 1" is characteristic of Direct Mapped.
+        \item C. A Set-Associative cache uses both set indexing and tag matching, making it a compromise between the rigidity of direct-mapped and the flexibility of fully associative.
+        \item D. Increasing the number of sets (which implies a larger cache or higher associativity for a given size) can increase hit time due to more complex lookup logic.
+        \item E. In a Fully Associative cache, there is only one set, so the set index is not used. The entire address (excluding block offset) is the tag, and all tags are compared simultaneously.
+    \end{itemize}
+    
+    \item \textbf{9. E} - Address \texttt{0xD3} is \texttt{1101 0011} in binary. Based on Cache Table B's format (3 tag, 2 set, 3 offset): Tag = \texttt{110} (6), Set = \texttt{10} (2), Offset = \texttt{011} (3). Looking at Set 2 in the table, Block 2 has Valid = 1 and Tag = 6. Since the tags match and the block is valid, it is a hit in Block 2.
+    
+    \item \textbf{10. A} - As discussed in the slides, in a write-back cache, writes are deferred until the line is evicted. The dirty bit is required to track whether the line has been modified (is "dirty") and needs to be written back to main memory, or if it is identical to main memory and can just be discarded.
+    
+    \item \textbf{11. A} - Block size $B = 32$ bytes, so offset $b = \log_2(32) = 5$ bits. Cache size $C = 4$ KB $= 4096$ bytes. The number of sets $S = C / (B \times E) = 4096 / (32 \times 4) = 4096 / 128 = 32$ sets. The set index $s = \log_2(32) = 5$ bits. The tag bits $t = \text{total bits} - s - b = 16 - 5 - 5 = 6$ bits.
+    
+    \item \textbf{12. A} - Block 7 is located in Set 3 (binary \texttt{11}) and has a Tag of 4 (binary \texttt{0100}). The 8-bit address is constructed as Tag (4 bits) | Set (2 bits) | Offset (2 bits). Therefore, the first 6 bits of the address must be \texttt{010011}. The offset can be any 2-bit value (\texttt{00}, \texttt{01}, \texttt{10}, or \texttt{11}). The binary prefix \texttt{010011} corresponds to hex values \texttt{0x4C}, \texttt{0x4D}, \texttt{0x4E}, and \texttt{0x4F}. Only \texttt{0x4D} is listed as an option.
+\end{itemize}
+
+\end{document}
