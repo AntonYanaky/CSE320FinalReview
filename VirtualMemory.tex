@@ -1,0 +1,539 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\begin{document}
+
+\begin{center}
+    \Large \textbf{Virtual Memory}
+\end{center}
+\vspace{0.5cm}
+
+\begin{enumerate}
+
+    % Question 1: Single-Level Page Table Translation (Forward)
+    \item A system uses 7-bit virtual addresses and a single-level page table. The CPU requests a read at virtual address \texttt{0x2A}. Based on \textbf{Page Table 1}, what is the resulting physical address?
+    \begin{enumerate}
+        \item A. \texttt{0x1A}
+        \item B. Page Fault
+        \item C. \texttt{0x2A}
+        \item D. \texttt{0x0A}
+        \item E. \texttt{0x12}
+    \end{enumerate}
+
+    % Question 2: Two-Level Page Table Translation (Forward)
+    \item A system uses 10-bit virtual addresses and a two-level page table hierarchy. The CPU requests a read at virtual address \texttt{0x323}. Based on \textbf{Page Table 2}, what is the resulting physical address?
+    \begin{enumerate}
+        \item A. \texttt{0xE3}
+        \item B. Page Fault
+        \item C. \texttt{0x123}
+        \item D. \texttt{0xD3}
+        \item E. \texttt{0x63}
+    \end{enumerate}
+
+    % Question 3: Two-Level Page Table Translation (Reverse)
+    \item A memory access results in a page hit and successfully reads from physical address \texttt{0x4C}. Assuming the translation was performed using \textbf{Page Table 2}, what was the 10-bit virtual address requested by the CPU?
+    \begin{enumerate}
+        \item A. \texttt{0x0EC}
+        \item B. \texttt{0x1CC}
+        \item C. \texttt{0x04C}
+        \item D. \texttt{0x34C}
+        \item E. \texttt{0x0E4}
+    \end{enumerate}
+
+    % Question 4: Access Counts (TLB, RAM, Disk)
+    \item A CPU requests a memory read at virtual address \texttt{0x354}. Assume the following system behaviors:
+    \begin{itemize}
+        \item The \textbf{Translation Lookaside Buffer (TLB)} is checked first.
+        \item On a TLB miss, a hardware MMU walks \textbf{Page Table 2} to translate the address.
+        \item All Page Table Entries (PTEs) currently bypass or miss in the L1/L2 caches and must be fetched directly from RAM.
+        \item If a Page Fault occurs, the OS fetches the page from Disk.
+    \end{itemize}
+    How many accesses to the TLB, RAM, and Disk are required strictly to \textbf{resolve the address translation} (do not count the final data fetch)?
+    \begin{enumerate}
+        \item A. 1 TLB, 2 RAM, 1 Disk
+        \item B. 1 TLB, 1 RAM, 1 Disk
+        \item C. 0 TLB, 2 RAM, 1 Disk
+        \item D. 1 TLB, 2 RAM, 0 Disk
+        \item E. 1 TLB, 3 RAM, 0 Disk
+    \end{enumerate}
+
+    % Question 5: TLB + PT Integration
+    \item The CPU requests a memory read at virtual address \texttt{0x24F}. Using the \textbf{Translation Lookaside Buffer (TLB)} and \textbf{Page Table 2}, determine the outcome of this memory access. What is the resulting physical address?
+    \begin{enumerate}
+        \item A. \texttt{0x9F}
+        \item B. \texttt{0x2F}
+        \item C. \texttt{0xCF}
+        \item D. Page Fault
+        \item E. \texttt{0x4F}
+    \end{enumerate}
+
+    % Question 6: Conceptual - Multi-level Page Tables
+    \item What is the primary architectural reason for using a multi-level page table hierarchy instead of a single-level page table in modern 64-bit systems?
+    \begin{enumerate}
+        \item A. To drastically reduce the memory footprint of the page tables by not allocating tables for unmapped virtual address regions.
+        \item B. To speed up the address translation process by allowing the MMU to perform parallel lookups.
+        \item C. To increase the maximum size of the virtual address space beyond the physical memory limits.
+        \item D. To allow the TLB to cache multiple different page sizes (e.g., 4 KB and 4 MB) simultaneously.
+        \item E. To eliminate the need for a TLB by keeping the page tables small enough to fit entirely in the L1 cache.
+    \end{enumerate}
+
+    % Question 7: Conceptual - Thrashing
+    \item Which of the following scenarios best describes "thrashing" in a virtual memory system?
+    \begin{enumerate}
+        \item A. The sum of the working sets of all active processes exceeds the size of physical main memory, causing continuous swapping of pages to and from disk.
+        \item B. The TLB miss rate is so high that the CPU spends more time walking the page tables than executing instructions.
+        \item C. A process repeatedly accesses a memory-mapped file, causing the disk drive to spin at maximum RPM.
+        \item D. The L1 cache is bypassed entirely because the requested data is marked as uncacheable by the MMU.
+        \item E. A segmentation fault occurs continuously in a loop because a process attempts to write to a read-only page.
+    \end{enumerate}
+
+    % Question 8: Math - TLB Misses
+    \item A program sequentially accesses a contiguous 1 MB array of 1-byte characters. The system uses a page size of 4 KB and features a TLB with 32 entries. Assuming the TLB is initially empty and only this array is being accessed, how many TLB misses will occur during the complete traversal of the array?
+    \begin{enumerate}
+        \item A. 256
+        \item B. 32
+        \item C. 1024
+        \item D. 64
+        \item E. 128
+    \end{enumerate}
+
+    % Question 9: Conceptual - mmap Anonymous Mapping
+    \item When a virtual memory area is initialized using an anonymous file mapping (e.g., using \texttt{MAP\_ANON} in \texttt{mmap}), what happens upon the very first page fault to that area?
+    \begin{enumerate}
+        \item A. The kernel allocates a physical page in RAM, fills it with zeros (demand-zero), and updates the page table to point to it.
+        \item B. The kernel reads the initial bytes from the executable object file on disk and copies them into RAM.
+        \item C. The process is immediately terminated with a segmentation fault because the mapping has no backing file.
+        \item D. The MMU redirects the access to the shared kernel memory space.
+        \item E. The page is fetched from the dedicated swap file on disk.
+    \end{enumerate}
+
+    % Question 10: Single-Level Page Fault Detection
+    \item A system uses 7-bit virtual addresses and a single-level page table. The CPU requests a read at virtual address \texttt{0x6B}. Based on \textbf{Page Table 1}, what is the outcome?
+    \begin{enumerate}
+        \item A. \texttt{0x1B}
+        \item B. Page Fault
+        \item C. \texttt{0x6B}
+        \item D. \texttt{0x2B}
+        \item E. \texttt{0x0B}
+    \end{enumerate}
+
+    % Question 11: Full Access Trace Including Data Fetch
+    \item A CPU requests a memory read at virtual address \texttt{0x0CF}. Using the \textbf{TLB} and \textbf{Page Table 2}, determine how many total accesses to each of the TLB, RAM, and Disk are required to \textbf{complete the entire memory read} (including the final data fetch from the resolved physical address). Assume TLB miss $\rightarrow$ page table walk $\rightarrow$ data fetch, and all PTEs must be fetched from RAM.
+    \begin{enumerate}
+        \item A. 1 TLB, 2 RAM, 0 Disk
+        \item B. 1 TLB, 3 RAM, 0 Disk
+        \item C. 1 TLB, 2 RAM, 1 Disk
+        \item D. 1 TLB, 1 RAM, 0 Disk
+        \item E. 1 TLB, 3 RAM, 1 Disk
+    \end{enumerate}
+
+    % Question 12: Page Table Memory Sizing
+    \item A system uses 32-bit virtual addresses with 4 KB pages and a single-level page table. Each Page Table Entry (PTE) is 4 bytes. What is the total size of the page table?
+    \begin{enumerate}
+        \item A. 1 MB
+        \item B. 2 MB
+        \item C. 4 MB
+        \item D. 8 MB
+        \item E. 16 MB
+    \end{enumerate}
+
+    % Question 13: Copy-on-Write Mechanics
+    \item After a \texttt{fork()} system call, the parent and child processes share the same physical pages with their page table entries marked as read-only. The child process then writes to one of these shared pages. What sequence of events occurs?
+    \begin{enumerate}
+        \item A. A protection fault is triggered, the kernel allocates a new physical page, copies the contents of the shared page to the new page, and updates the child's PTE to point to the new page with write permissions.
+        \item B. The write succeeds silently because the kernel automatically grants write permissions to child processes after \texttt{fork()}.
+        \item C. A segmentation fault (\texttt{SIGSEGV}) is delivered to the child, terminating it.
+        \item D. The write is redirected to the parent's copy of the page, and both processes continue sharing the same physical page.
+        \item E. The kernel swaps the shared page to disk, allocates two new physical pages (one for parent, one for child), and copies the disk contents into each.
+    \end{enumerate}
+
+    % Question 14: Memory Protection Bits
+    \item A process attempts to execute code from an address within its heap segment. The page table entry for that page has the permission bits set to \texttt{Read/Write} but \textit{not} \texttt{Execute}. What happens?
+    \begin{enumerate}
+        \item A. The instruction executes normally because the page is present in memory.
+        \item B. A page fault is triggered, and the OS loads an executable version of the page from disk.
+        \item C. A protection fault occurs, and the OS delivers a \texttt{SIGSEGV} signal to the process.
+        \item D. The MMU silently ignores the execute permission and allows the read.
+        \item E. The TLB entry for the page is invalidated, forcing a re-walk of the page table.
+    \end{enumerate}
+
+    % Question 15: Demand Paging vs. Prefetching
+    \item Which of the following statements correctly describes demand paging?
+    \begin{enumerate}
+        \item A. Pages are loaded into physical memory only when they are first accessed by a process, triggering a page fault.
+        \item B. The OS predicts which pages will be needed and loads them into memory before they are accessed.
+        \item C. All pages of a process are loaded into physical memory when the process is created via \texttt{fork()} or \texttt{exec()}.
+        \item D. Pages are loaded from disk in groups of 4 to amortize the disk seek time.
+        \item E. The kernel pre-allocates physical frames for all virtual pages when \texttt{mmap()} is called.
+    \end{enumerate}
+
+    % Question 16: Virtual Address Space Layout
+    \item In a typical Linux process's virtual address space, which of the following correctly describes the relative positions (from lowest to highest address) of the major segments?
+    \begin{enumerate}
+        \item A. Kernel $\rightarrow$ Stack $\rightarrow$ Heap $\rightarrow$ .bss $\rightarrow$ .data $\rightarrow$ .text
+        \item B. .text $\rightarrow$ .data $\rightarrow$ .bss $\rightarrow$ Heap $\rightarrow$ Stack $\rightarrow$ Kernel
+        \item C. Stack $\rightarrow$ Heap $\rightarrow$ .bss $\rightarrow$ .data $\rightarrow$ .text $\rightarrow$ Kernel
+        \item D. .text $\rightarrow$ .data $\rightarrow$ Heap $\rightarrow$ .bss $\rightarrow$ Stack $\rightarrow$ Kernel
+        \item E. Kernel $\rightarrow$ .text $\rightarrow$ .data $\rightarrow$ .bss $\rightarrow$ Heap $\rightarrow$ Stack
+    \end{enumerate}
+
+    % Question 17: Reverse TLB Lookup
+    \item A memory access completes with a TLB hit and results in physical address \texttt{0xFF}. Based on the \textbf{TLB}, what was the 10-bit virtual address?
+    \begin{enumerate}
+        \item A. \texttt{0x3BF}
+        \item B. \texttt{0x1AF}
+        \item C. \texttt{0x06F}
+        \item D. \texttt{0x24F}
+        \item E. \texttt{0x0FF}
+    \end{enumerate}
+
+    % Question 18: Two-Level Page Table - Page Fault at Top Level
+    \item The CPU requests a read at virtual address \texttt{0x2C7}. Based on \textbf{Page Table 2}, what is the outcome?
+    \begin{enumerate}
+        \item A. \texttt{0x77}
+        \item B. Page Fault at the bottom-level table lookup
+        \item C. Page Fault at the top-level table lookup
+        \item D. \texttt{0xC7}
+        \item E. \texttt{0x27}
+    \end{enumerate}
+
+    % Question 19: Page Table Entry Count
+    \item A system uses 48-bit virtual addresses and 4 KB pages. The page table uses a 4-level hierarchy where each level indexes with 9 bits. How many PTEs does each individual page table (at any level) contain?
+    \begin{enumerate}
+        \item A. 256
+        \item B. 512
+        \item C. 1024
+        \item D. 2048
+        \item E. 4096
+    \end{enumerate}
+
+    % Question 20: Context Switch and TLB
+    \item What is the primary reason the TLB must be flushed (or use Address Space Identifiers) during a context switch between two user processes?
+    \begin{enumerate}
+        \item A. Each process has its own independent virtual-to-physical address mappings; stale TLB entries from the previous process would cause incorrect translations for the new process.
+        \item B. The TLB is physically located inside the CPU core and cannot be shared between processes running on different cores.
+        \item C. Context switches change the page size, requiring the TLB to recalculate its offset bits.
+        \item D. The new process might have a larger virtual address space, requiring a bigger TLB.
+        \item E. The kernel needs to use the TLB for its own address translations during the context switch handler.
+    \end{enumerate}
+
+    % Question 21: Shared Libraries and VM
+    \item Two processes, P1 and P2, both dynamically link against \texttt{libc.so}. How does the virtual memory system handle this shared library efficiently?
+    \begin{enumerate}
+        \item A. A single copy of \texttt{libc.so}'s code pages resides in physical memory, and each process's page table maps its own virtual addresses to these same shared physical frames.
+        \item B. Two separate copies of \texttt{libc.so} are loaded into physical memory, one for each process, to prevent interference.
+        \item C. P2 is forced to wait until P1 finishes executing before it can load \texttt{libc.so} into memory.
+        \item D. The kernel merges the two processes into a single address space so they can both directly access the library.
+        \item E. \texttt{libc.so} is always kept entirely in disk swap space and is never loaded into RAM.
+    \end{enumerate}
+
+    % Question 22: Working Set / Resident Pages Calculation
+    \item A process has a 64 KB virtual address space. The page size is 4 KB. The process is currently using pages 0, 3, 7, 8, 12, and 15. How much physical memory does this process's \textbf{resident set} (the pages currently in RAM) occupy?
+    \begin{enumerate}
+        \item A. 16 KB
+        \item B. 24 KB
+        \item C. 32 KB
+        \item D. 48 KB
+        \item E. 64 KB
+    \end{enumerate}
+
+    % Question 23: VA Bit-Field Partitioning
+    \item A system uses 64-bit virtual addresses, but only the lower 48 bits are used for translation. The page size is 4 KB, and the page table uses a 4-level hierarchy. How many bits are used for each of the following: VPN1 (level 1 index), VPN2, VPN3, VPN4, and VPO?
+    \begin{enumerate}
+        \item A. VPN1: 12, VPN2: 12, VPN3: 12, VPN4: 12, VPO: 12
+        \item B. VPN1: 9, VPN2: 9, VPN3: 9, VPN4: 9, VPO: 12
+        \item C. VPN1: 10, VPN2: 10, VPN3: 10, VPN4: 10, VPO: 8
+        \item D. VPN1: 8, VPN2: 8, VPN3: 8, VPN4: 8, VPO: 16
+        \item E. VPN1: 9, VPN2: 9, VPN3: 9, VPN4: 9, VPO: 16
+    \end{enumerate}
+
+    % Question 24: Fork + Write COW Scenario
+    \item After a \texttt{fork()}, both parent and child share 100 physical pages via copy-on-write. The child then writes to 10 distinct pages, and the parent writes to 5 distinct pages, with 3 of those pages being pages that the child also wrote to. What is the total number of \textbf{physical pages} now occupied by both processes combined?
+    \begin{enumerate}
+        \item A. 100
+        \item B. 112
+        \item C. 115
+        \item D. 200
+        \item E. 110
+    \end{enumerate}
+
+    % Question 25: AMAT with TLB
+    \item A system has the following virtual memory performance characteristics:
+    \begin{itemize}
+        \item TLB hit time: 1 cycle
+        \item TLB miss rate: 2\%
+        \item Page table walk time (on TLB miss, assuming page hit): 20 cycles
+        \item Page fault rate (given a TLB miss): 5\%
+        \item Disk access time (on page fault): 10,000 cycles
+    \end{itemize}
+    What is the effective Average Memory Access Time (AMAT) for address translation only?
+    \begin{enumerate}
+        \item A. 1.4 cycles
+        \item B. 11.4 cycles
+        \item C. 21.4 cycles
+        \item D. 1.5 cycles
+        \item E. 111.4 cycles
+    \end{enumerate}
+
+\end{enumerate}
+
+\newpage
+\section*{Reference Material}
+
+\subsection*{Hardware State Tables}
+
+\textbf{Note for all tables:} Pages are 16-bytes. All table indices and contents are shown in hexadecimal. Virtual addresses for Page Table 2 and the TLB are 10 bits long.
+
+\vspace{0.5cm}
+
+\begin{center}
+\textbf{Translation Lookaside Buffer (TLB)} \\
+\textit{Format: Fully Associative. The Tag represents the entire Virtual Page Number (VPN).} \\
+\vspace{0.2cm}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Valid} & \textbf{Virtual Page (VPN)} & \textbf{Physical Page (PPN)} \\
+\hline
+1 & \texttt{0x24} & \texttt{0x9} \\
+\hline
+1 & \texttt{0x06} & \texttt{0x2} \\
+\hline
+0 & \texttt{0x1A} & \texttt{0x4} \\
+\hline
+1 & \texttt{0x3B} & \texttt{0xF} \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{1cm}
+
+\begin{minipage}{0.45\textwidth}
+\centering
+\textbf{Page Table 1 (Single-Level)} \\
+\vspace{0.2cm}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Table Index} & \textbf{Table Contents} & \textbf{Present} \\
+\hline
+7 & 0 & 1 \\
+\hline
+6 & 1 & 0 \\
+\hline
+5 & 2 & 0 \\
+\hline
+4 & 3 & 1 \\
+\hline
+3 & 0 & 0 \\
+\hline
+2 & 1 & 1 \\
+\hline
+1 & 2 & 1 \\
+\hline
+0 & 3 & 0 \\
+\hline
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\centering
+\textbf{Page Table 2 (Top Level)} \\
+\vspace{0.2cm}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Table Index} & \textbf{Table Contents} & \textbf{Present} \\
+\hline
+7 & 0 & 0 \\
+\hline
+6 & 1 & 1 \\
+\hline
+5 & 2 & 0 \\
+\hline
+4 & 3 & 1 \\
+\hline
+3 & 0 & 1 \\
+\hline
+2 & 1 & 0 \\
+\hline
+1 & 2 & 1 \\
+\hline
+0 & 3 & 0 \\
+\hline
+\end{tabular}
+\end{minipage}
+
+\vspace{1cm}
+
+\begin{minipage}{0.45\textwidth}
+\centering
+\textbf{Page Table 2 (Bottom \#0)} \\
+\vspace{0.2cm}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Table Index} & \textbf{Table Contents} & \textbf{Present} \\
+\hline
+7 & 1 & 1 \\
+\hline
+6 & 2 & 0 \\
+\hline
+5 & 3 & 0 \\
+\hline
+4 & 4 & 1 \\
+\hline
+3 & 5 & 1 \\
+\hline
+2 & 6 & 0 \\
+\hline
+1 & 7 & 1 \\
+\hline
+0 & 8 & 0 \\
+\hline
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\centering
+\textbf{Page Table 2 (Bottom \#1)} \\
+\vspace{0.2cm}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Table Index} & \textbf{Table Contents} & \textbf{Present} \\
+\hline
+7 & 9 & 1 \\
+\hline
+6 & A & 1 \\
+\hline
+5 & B & 0 \\
+\hline
+4 & C & 0 \\
+\hline
+3 & D & 1 \\
+\hline
+2 & E & 1 \\
+\hline
+1 & F & 0 \\
+\hline
+0 & 0 & 0 \\
+\hline
+\end{tabular}
+\end{minipage}
+
+\vspace{1cm}
+
+\begin{minipage}{0.45\textwidth}
+\centering
+\textbf{Page Table 2 (Bottom \#2)} \\
+\vspace{0.2cm}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Table Index} & \textbf{Table Contents} & \textbf{Present} \\
+\hline
+7 & 0 & 1 \\
+\hline
+6 & 1 & 0 \\
+\hline
+5 & 2 & 1 \\
+\hline
+4 & 3 & 1 \\
+\hline
+3 & 4 & 0 \\
+\hline
+2 & 5 & 0 \\
+\hline
+1 & A & 0 \\
+\hline
+0 & B & 1 \\
+\hline
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\centering
+\textbf{Page Table 2 (Bottom \#3)} \\
+\vspace{0.2cm}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Table Index} & \textbf{Table Contents} & \textbf{Present} \\
+\hline
+7 & C & 1 \\
+\hline
+6 & D & 0 \\
+\hline
+5 & E & 0 \\
+\hline
+4 & F & 1 \\
+\hline
+3 & 6 & 1 \\
+\hline
+2 & 7 & 0 \\
+\hline
+1 & 8 & 1 \\
+\hline
+0 & 9 & 0 \\
+\hline
+\end{tabular}
+\end{minipage}
+
+\newpage
+\section*{Answer Key \& Explanations (For Instructor Only)}
+\begin{itemize}
+    \item \textbf{1. A} - The page size is 16 bytes ($2^4$), so the Virtual Page Offset (VPO) is 4 bits. A 7-bit virtual address means the Virtual Page Number (VPN) is 3 bits. The virtual address \texttt{0x2A} in binary is \texttt{010 1010}. The VPN is \texttt{010} (2 in decimal) and the VPO is \texttt{1010} (\texttt{0xA} in hex). Looking at Page Table 1, index 2 has Contents = 1 and Present = 1. This is a page hit. The Physical Page Number (PPN) is 1. The physical address is constructed by concatenating the PPN and the Physical Page Offset (PPO, which equals VPO). PPN (\texttt{0001}) | PPO (\texttt{1010}) = \texttt{0001 1010} = \texttt{0x1A}.
+    
+    \item \textbf{2. A} - The page size is 16 bytes, so VPO = 4 bits. A 10-bit address means the remaining 6 bits are split across the two-level page table (3 bits for VPN1, 3 bits for VPN2). Virtual address \texttt{0x323} is \texttt{11 0010 0011} in binary. To make it 10 bits: \texttt{110 010 0011}. VPN1 = \texttt{110} (6), VPN2 = \texttt{010} (2), VPO = \texttt{0011} (3). First, look at the Top Level table at index 6: Contents = 1, Present = 1. This points us to Bottom \#1. Next, look at Bottom \#1 at index 2: Contents = \texttt{E}, Present = 1. This is a hit. The PPN is \texttt{E} (\texttt{1110}). Concatenating PPN and PPO: \texttt{1110} | \texttt{0011} = \texttt{1110 0011} = \texttt{0xE3}.
+    
+    \item \textbf{3. A} - Physical address \texttt{0x4C} in binary is \texttt{0100 1100}. Since the page size is 16 bytes, the PPO (lowest 4 bits) is \texttt{1100} (\texttt{0xC}). The PPN is \texttt{0100} (4). We must find a valid entry in one of the Bottom level tables that contains \texttt{4}. Looking through the tables, Bottom \#0 at index 4 has Contents = 4 and Present = 1. Therefore, VPN2 = 4 (\texttt{100}). To reach Bottom \#0, the Top Level table must contain a 0. Looking at the Top Level table, index 3 has Contents = 0 and Present = 1. Therefore, VPN1 = 3 (\texttt{011}). The 10-bit virtual address is VPN1 | VPN2 | VPO = \texttt{011} | \texttt{100} | \texttt{1100} = \texttt{00 1110 1100} = \texttt{0x0EC}.
+    
+    \item \textbf{4. A} - Address \texttt{0x354} is \texttt{11 0101 0100} in binary. VPO = \texttt{0100} (4). VPN = \texttt{110101} (\texttt{0x35}). 
+    \begin{enumerate}
+        \item The TLB is checked for VPN \texttt{0x35}. It is not in the TLB. Miss! (\textbf{1 TLB access}).
+        \item The MMU walks the page tables. VPN1 = top 3 bits = \texttt{110} (6). Top Level PT Index 6 has Present = 1. (\textbf{1 RAM access}).
+        \item VPN2 = next 3 bits = \texttt{101} (5). Bottom \#1 Index 5 has Present = 0. (\textbf{1 RAM access}).
+        \item Because Present is 0, a Page Fault occurs. The OS fetches the page from Disk. (\textbf{1 Disk access}).
+    \end{enumerate}
+    Total accesses: 1 TLB, 2 RAM, 1 Disk.
+    
+    \item \textbf{5. A} - Address \texttt{0x24F} is \texttt{10 0100 1111} in binary. VPO = \texttt{1111} (\texttt{0xF}). VPN = \texttt{100100} (\texttt{0x24}). The TLB is checked for VPN \texttt{0x24}. Looking at the TLB table, there is a valid entry for Virtual Page \texttt{0x24}. This is a \textbf{TLB Hit}. The corresponding Physical Page (PPN) is \texttt{0x9}. We completely bypass the page tables in memory. The physical address is PPN | PPO = \texttt{0x9} | \texttt{0xF} = \texttt{0x9F}.
+    
+    \item \textbf{6. A} - As detailed in the "Multi-Level Page Tables" slide, a single-level page table for a large 64-bit address space would require an unacceptably massive amount of contiguous memory (e.g., terabytes), even if most of the virtual memory is unused. Multi-level page tables solve this by only allocating lower-level page tables for virtual address regions that actually contain data.
+    
+    \item \textbf{7. A} - According to the "Locality to the Rescue Again!" slide, thrashing is a performance meltdown that occurs when the sum of the working sets of all running processes exceeds the total size of main memory (RAM). The system spends all its time swapping (copying) pages in and out of the disk rather than executing instructions.
+    
+    \item \textbf{8. A} - The array size is 1 MB ($2^{20}$ bytes) and the page size is 4 KB ($2^{12}$ bytes). Because the array is contiguous and accessed sequentially, the program will access every byte in a page before moving to the next. A TLB miss occurs exactly once per page accessed (a compulsory miss), after which the translation is cached for the remaining accesses in that page. The total number of pages accessed is $2^{20} / 2^{12} = 2^8 = 256$. Therefore, there will be exactly 256 TLB misses.
+    
+    \item \textbf{9. A} - As described in the "Memory Mapping" slide, an anonymous file mapping is not backed by a regular file on disk. Upon the first page fault to this area, the kernel allocates a physical page in RAM, fills it entirely with zeros (creating a "demand-zero page"), and updates the page table to map the virtual page to this new physical page.
+
+    \item \textbf{10. B} - Virtual address \texttt{0x6B} in binary is \texttt{110 1011}. With 7-bit addresses and 16-byte pages (VPO = 4 bits), VPN = \texttt{110} (6) and VPO = \texttt{1011} (\texttt{0xB}). Looking at Page Table 1 at index 6: Contents = 1, Present = 0. Since the Present bit is 0, this is a \textbf{Page Fault}. The most common student error is reading the Contents field (1) as the PPN and constructing \texttt{0x1B} (Option A), forgetting to check the Present bit.
+
+    \item \textbf{11. B} - Address \texttt{0x0CF} = \texttt{00 1100 1111}. VPN = \texttt{001100} (\texttt{0x0C}). VPO = \texttt{1111} (\texttt{0xF}). Step 1: Check TLB for VPN \texttt{0x0C}. Not found $\rightarrow$ TLB miss (1 TLB access). Step 2: Page table walk. VPN1 = \texttt{001} (1). Top Level index 1: Contents = 2, Present = 1 (1 RAM access). This points to Bottom \#2. VPN2 = \texttt{100} (4). Bottom \#2 index 4: Contents = 3, Present = 1 (1 RAM access). Page hit. PPN = 3. Step 3: Fetch data from physical address \texttt{0x3F} (1 RAM access). Total: 1 TLB + 3 RAM + 0 Disk. The key distinction from Q4 is that this question asks for the \textit{complete read} including data fetch.
+
+    \item \textbf{12. C} - With 32-bit virtual addresses and 4 KB ($= 2^{12}$) pages, the VPN is $32 - 12 = 20$ bits. A single-level page table has one entry per virtual page, so it has $2^{20}$ entries. Each PTE is 4 bytes ($= 2^2$). Total size $= 2^{20} \times 2^2 = 2^{22}$ bytes $= 4$ MB. Common error: forgetting to multiply by PTE size gives $2^{20}$ bytes = 1 MB (Option A).
+
+    \item \textbf{13. A} - This is the copy-on-write (COW) mechanism. After \texttt{fork()}, both parent and child page tables point to the same physical pages, all marked read-only. When the child writes, the hardware generates a protection fault (not a segfault). The OS's fault handler recognizes the COW marker, allocates a fresh physical page, copies the old page's contents, updates the child's PTE to point to the new page with full R/W permissions, and restarts the faulting instruction. Option C is wrong because the OS distinguishes COW faults from true protection violations.
+
+    \item \textbf{14. C} - Modern processors (x86-64 with NX bit) enforce per-page execute permissions. The heap page is marked R/W but not executable. Attempting to execute instructions from this page causes a protection fault. The OS interprets this as a memory protection violation and delivers \texttt{SIGSEGV} to the process. This mechanism (the NX/XD bit) is a critical defense against buffer overflow exploits that try to execute shellcode on the stack or heap.
+
+    \item \textbf{15. A} - Demand paging is the policy where pages are loaded into physical memory only when a process first accesses them, resulting in a page fault that triggers the OS to bring the page from disk (or create a zero page). Option B describes prefetching/anticipatory paging. Option C describes eager loading. Options D and E describe non-standard behaviors.
+
+    \item \textbf{16. B} - In the standard Linux virtual address space layout (from low to high): \texttt{.text} (code) $\rightarrow$ \texttt{.data} (initialized globals) $\rightarrow$ \texttt{.bss} (uninitialized globals) $\rightarrow$ Heap (grows upward) $\rightarrow$ [shared libraries] $\rightarrow$ Stack (grows downward from high addresses) $\rightarrow$ Kernel (top of address space). Option A reverses the entire ordering.
+
+    \item \textbf{17. A} - Physical address \texttt{0xFF} = \texttt{1111 1111}. PPO = \texttt{1111} (4 bits for 16-byte pages). PPN = \texttt{1111} = \texttt{0xF}. Looking at the TLB for a valid entry with PPN = \texttt{0xF}: Entry with VPN = \texttt{0x3B}, PPN = \texttt{0xF}, Valid = 1. The 10-bit virtual address is VPN (6 bits) | VPO (4 bits) = \texttt{0x3B} | \texttt{0xF} = \texttt{11 1011 1111} = \texttt{0x3BF}. Common error: choosing \texttt{0x24F} (Option D), which uses PPN \texttt{0x9}, not \texttt{0xF}.
+
+    \item \textbf{18. C} - Address \texttt{0x2C7} = \texttt{10 1100 0111}. VPN1 = \texttt{101} (5), VPN2 = \texttt{100} (4), VPO = \texttt{0111}. Top Level table at index 5: Contents = 2, \textbf{Present = 0}. The page fault occurs at the \textit{top level} because the entire second-level table (Bottom \#2) is not present. We never even reach a bottom-level lookup. Option B is a common error where students assume the top level is valid and check the bottom level.
+
+    \item \textbf{19. B} - Each level uses 9 bits to index into its table. The number of entries per table $= 2^9 = 512$. This is consistent with x86-64's actual page table structure where each table page is 4 KB and each PTE is 8 bytes ($4096 / 8 = 512$). Common error: using $2^{10} = 1024$ (Option C), which would be a 10-bit index.
+
+    \item \textbf{20. A} - Different processes have completely independent virtual-to-physical address mappings. Virtual address \texttt{0x1000} in Process A might map to physical frame 5, while the same virtual address in Process B maps to physical frame 42. If stale TLB entries from Process A remain when Process B runs, Process B's memory accesses would be translated using Process A's mappings, causing data corruption or security vulnerabilities.
+
+    \item \textbf{21. A} - Shared libraries are a key benefit of virtual memory. The OS loads a single copy of the library's read-only code pages (\texttt{.text} segment) into physical RAM. Each process that links against the library has its own page table entries that map different virtual addresses to these same shared physical frames. This saves significant physical memory. Data pages (\texttt{.data}, \texttt{.bss}) are typically private per-process via COW.
+
+    \item \textbf{22. B} - The process has 6 pages currently resident in RAM (pages 0, 3, 7, 8, 12, and 15). Each page is 4 KB. Resident set size $= 6 \times 4$ KB $= 24$ KB. Common error: counting total virtual pages ($64 / 4 = 16$ pages $\times$ 4 KB $= 64$ KB, Option E) instead of just the resident ones.
+
+    \item \textbf{23. B} - 48 bits are used for translation. Page size = 4 KB $= 2^{12}$, so VPO = 12 bits. The remaining $48 - 12 = 36$ bits form the VPN, split evenly across 4 levels: $36 / 4 = 9$ bits per level. This is exactly the x86-64 architecture: 9+9+9+9+12 = 48. Option C is wrong because 10+10+10+10+8 = 48 but uses the wrong page size (256 bytes instead of 4 KB).
+
+    \item \textbf{24. B} - Initially: 100 shared physical pages. The child writes to 10 pages: each COW-faulted write creates a new copy, so 10 new pages are allocated. The parent writes to 5 pages, 3 of which overlap with pages the child already copied. For those 3 overlapping pages, the parent's write still triggers a COW (the parent's PTE still points to the original shared copy). For the 2 non-overlapping pages, the parent also triggers COW. So 5 new pages are allocated for the parent. Total = 100 (original) + 10 (child copies) + 5 (parent copies) - 3 (the 3 original shared pages that were duplicated by \textit{both} parent and child are no longer shared by anyone---but those originals still exist unless freed). Actually, let's reconsider: each COW creates a \textit{new} page. The original 100 pages persist. Child creates 10 new pages. Parent creates 5 new pages (even the 3 overlapping ones, since the parent still held the original mapping). However, the 3 original pages that both processes wrote to now have zero references (both parent and child have their own copies), and would be freed. But the question asks for pages ``occupied by both processes combined.'' Conservative count: $100 + 10 + 5 - 3 = 112$. (The 3 originals that neither process references anymore are freed.)
+
+    \item \textbf{25. B} - AMAT $= \text{TLB hit time} + \text{TLB miss rate} \times (\text{PT walk time} + \text{PF rate} \times \text{Disk time})$. AMAT $= 1 + 0.02 \times (20 + 0.05 \times 10{,}000) = 1 + 0.02 \times (20 + 500) = 1 + 0.02 \times 520 = 1 + 10.4 = 11.4$ cycles. Common error: applying the page fault rate to all accesses instead of only TLB misses gives $1 + 0.02 \times 20 + 0.05 \times 10{,}000 = 1.4 + 500 = 501.4$ (not listed, but conceptually wrong). Another error: forgetting the disk penalty entirely gives $1 + 0.02 \times 20 = 1.4$ (Option A).
+\end{itemize}
+
+\end{document}

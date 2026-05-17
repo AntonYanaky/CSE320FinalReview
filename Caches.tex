@@ -113,7 +113,7 @@
     \item In a write-back cache, a "dirty bit" is associated with each cache line. What is the primary purpose of this bit?
     \begin{enumerate}
         \item A. To indicate if the data in the cache line has been modified and differs from main memory.
-        \item B. To mark the cache line as recently used for LRU replacement.
+        \item B. To mark the cache line as containing data from a read-hit.
         \item C. To signify that the cache line contains invalid data.
         \item D. To prioritize which cache line to evict first based on its age.
         \item E. To protect the cache line from unauthorized writes by other processes.
@@ -139,6 +139,143 @@
         \item E. \texttt{0x7B}
     \end{enumerate}
 
+    % Question 13: Access Trace on Cache Table A
+    \item Starting from the initial state of \textbf{Cache Table A}, the CPU accesses the following addresses in order: \texttt{0x08}, \texttt{0x3C}, \texttt{0x0B}. How many of these accesses result in cache hits?
+    \begin{enumerate}
+        \item A. 0 hits, 3 misses
+        \item B. 1 hit, 2 misses
+        \item C. 2 hits, 1 miss
+        \item D. 3 hits, 0 misses
+        \item E. 1 hit, 2 misses, and Block 4 is evicted during the trace
+    \end{enumerate}
+
+    % Question 14: Write-Through with Write Buffer
+    \item In a system using a \textbf{write-through} cache with a write buffer, what happens when the CPU performs a write to an address that is already present in the cache (a write hit)?
+    \begin{enumerate}
+        \item A. Only the cache block is updated; main memory is updated later upon eviction.
+        \item B. The cache block is updated, and the write is also placed in the write buffer to be sent to main memory.
+        \item C. Only main memory is updated immediately; the cache block is invalidated.
+        \item D. The write buffer absorbs the write, but the cache block is not updated until the buffer drains to main memory.
+        \item E. The cache block is marked dirty, and the write to main memory is deferred until eviction.
+    \end{enumerate}
+
+    % Question 15: Conflict Miss Classification (3 C's)
+    \item A direct-mapped cache with 4 sets processes the following sequence of block addresses: 0, 4, 0, 4, 8. The cache starts empty. Compared to a fully associative cache of the same total size (4 blocks), how many of the 5 accesses in the direct-mapped cache are \textbf{conflict misses}?
+    \begin{enumerate}
+        \item A. 0
+        \item B. 1
+        \item C. 2
+        \item D. 3
+        \item E. 5
+    \end{enumerate}
+
+    % Question 16: Cache Parameter Reverse Engineering
+    \item A cache has a total of 256 cache lines, each storing 64 bytes of data. It is 8-way set associative with 32-bit physical addresses. How many bits are used for the \textbf{set index}?
+    \begin{enumerate}
+        \item A. 3
+        \item B. 4
+        \item C. 5
+        \item D. 6
+        \item E. 8
+    \end{enumerate}
+
+    % Question 17: Stride Access Pattern Miss Rate
+    \item A program accesses an array of 8-byte \texttt{double}s with a stride of 4 elements (i.e., it accesses elements at indices 0, 4, 8, 12, \ldots). The cache has 64-byte blocks and starts cold (empty). What is the expected miss rate for these accesses?
+    \begin{enumerate}
+        \item A. 0.0625
+        \item B. 0.125
+        \item C. 0.25
+        \item D. 0.5
+        \item E. 1.0
+    \end{enumerate}
+
+    % Question 18: Two Consecutive Accesses - Final State
+    \item Starting from the initial state of \textbf{Cache Table A}, the CPU accesses address \texttt{0x1E} followed by address \texttt{0x4F}. After both accesses complete, what is the state of \textbf{Set 3}?
+    \begin{enumerate}
+        \item A. Block 6: Valid, Tag = 1; \quad Block 7: Valid, Tag = 4
+        \item B. Block 6: Invalid, Tag = 9; \quad Block 7: Valid, Tag = 4
+        \item C. Block 6: Valid, Tag = 4; \quad Block 7: Valid, Tag = 1
+        \item D. Block 6: Valid, Tag = 1; \quad Block 7: Valid, Tag = 1
+        \item E. Block 6: Invalid, Tag = 9; \quad Block 7: Valid, Tag = 1
+    \end{enumerate}
+
+    % Question 19: Spatial Locality Ranking
+    \item Assume array \texttt{a} contains $N$ elements of type \texttt{int} stored contiguously in memory. Which of the following code fragments exhibits the \textbf{best spatial locality} for accesses to \texttt{a}?
+    \begin{enumerate}
+        \item A. \texttt{for (i = 0; i < N; i++) sum += a[i * N];}
+        \item B. \texttt{for (i = 0; i < N; i++) sum += a[rand() \% N];}
+        \item C. \texttt{for (i = 0; i < N; i += 8) sum += a[i];}
+        \item D. \texttt{for (i = 0; i < N; i += 16) sum += a[i];}
+        \item E. \texttt{for (i = 0; i < N; i++) sum += a[i];}
+    \end{enumerate}
+
+    % Question 20: Block Size Reverse Calculation
+    \item A cache has a total data storage capacity of 32 KB. It is 4-way set associative with 128 sets. What is the block size?
+    \begin{enumerate}
+        \item A. 16 bytes
+        \item B. 32 bytes
+        \item C. 64 bytes
+        \item D. 128 bytes
+        \item E. 256 bytes
+    \end{enumerate}
+
+    % Question 21: Write-Back Eviction with Dirty Bits
+    \item Consider \textbf{Cache Table B} with the following dirty bit additions: Block 0 has dirty = 1, Block 2 has dirty = 1, and Blocks 1 and 3 have dirty = 0. The cache uses a \textbf{write-back} policy. If the CPU \textit{writes} to address \texttt{0x50}, which of the following correctly describes the outcome?
+    \begin{enumerate}
+        \item A. Hit in Block 2; the dirty bit remains set.
+        \item B. Miss; Block 2 is evicted and its data is written back to main memory before the new data is loaded.
+        \item C. Miss; Block 2 is evicted but is \textit{not} written back because write-back only applies to read misses.
+        \item D. Miss; Block 0 is evicted and its data is written back to main memory.
+        \item E. Miss; Block 2 is evicted without a write-back, and the dirty bit is simply cleared.
+    \end{enumerate}
+
+    % Question 22: Cache Overhead Storage Calculation
+    \item A cache has 64 sets, is 4-way set associative, and has 32-byte blocks. It uses 32-bit physical addresses. Each cache line has a valid bit and a dirty bit in addition to its tag. What is the \textbf{total non-data (overhead) storage} for the entire cache?
+    \begin{enumerate}
+        \item A. 5376 bits
+        \item B. 5632 bits
+        \item C. 5888 bits
+        \item D. 6144 bits
+        \item E. 6400 bits
+    \end{enumerate}
+
+    % Question 23: Column-Major Access Miss Rate
+    \item Analyze the function in \textbf{Code Snippet 2}. Assume the 2D array \texttt{A} is stored in row-major order, each element is a 4-byte \texttt{int}, the cache has 16-byte blocks, and the cache is large enough to hold one full row of \texttt{A} but \textit{not} two full rows. What is the miss rate for accesses to array \texttt{A}?
+    \begin{enumerate}
+        \item A. 0.0625
+        \item B. 0.25
+        \item C. 0.5
+        \item D. 0.75
+        \item E. 1.0
+    \end{enumerate}
+
+    % Question 24: Fully Associative Lookup
+    \item Assume the cache currently contains the data specified in \textbf{Cache Table C}. If the CPU requests memory address \texttt{0x7D}, what block will be accessed and will it be a hit or a miss?
+    \begin{enumerate}
+        \item A. Block 1: Hit
+        \item B. Block 1: Miss
+        \item C. Block 2: Hit
+        \item D. Block 3: Miss
+        \item E. Miss, because fully associative caches do not use tag matching.
+    \end{enumerate}
+
+    % Question 25: Write-Allocate with Write-Back trace
+    \item A direct-mapped cache consists of exactly 1 cache block of 16 bytes. The cache starts empty and utilizes a \textbf{write-back} and \textbf{write-allocate} policy. The CPU performs the following sequence of memory operations to block-aligned addresses in order:
+    \begin{itemize}
+        \item Write to address \texttt{0x10}
+        \item Read from address \texttt{0x10}
+        \item Write to address \texttt{0x20}
+        \item Write to address \texttt{0x10}
+    \end{itemize}
+    How many cache hits and how many memory writes to the lower level of the memory hierarchy (main memory) occur during this trace?
+    \begin{enumerate}
+        \item A. Hits: 1, Memory Writes: 2
+        \item B. Hits: 1, Memory Writes: 0
+        \item C. Hits: 2, Memory Writes: 1
+        \item D. Hits: 2, Memory Writes: 2
+        \item E. Hits: 1, Memory Writes: 4
+    \end{enumerate}
+
 \end{enumerate}
 
 \newpage
@@ -154,6 +291,20 @@ void matrix_op(int **A, int **B, int **C, int N) {
                 sum += A[i][k] * B[j][k]; // Inner loop access patterns
             }
             C[i][j] = sum; // Access pattern for C
+        }
+    }
+}
+\end{verbatim}
+
+\vspace{1cm}
+
+\subsection*{Code Snippet 2}
+\begin{verbatim}
+void sum_columns(int A[64][64]) {
+    int sum = 0;
+    for (int j = 0; j < 64; j++) {
+        for (int i = 0; i < 64; i++) {
+            sum += A[i][j]; // column-major traversal
         }
     }
 }
@@ -211,6 +362,28 @@ void matrix_op(int **A, int **B, int **C, int N) {
 \end{tabular}
 \end{center}
 
+\vspace{1cm}
+
+\subsection*{Cache Table C}
+\textbf{Format:} Fully associative cache, 4 blocks, 8-bit addresses, 2-bit block offset, 6-bit tag.
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\multicolumn{3}{|c|}{\textbf{Cache Table C}} \\
+\hline
+\textbf{Block Number} & \textbf{Valid} & \textbf{Tag} \\
+\hline
+0 & 1 & \texttt{0x0A} \\
+\hline
+1 & 0 & \texttt{0x1F} \\
+\hline
+2 & 1 & \texttt{0x2C} \\
+\hline
+3 & 1 & \texttt{0x15} \\
+\hline
+\end{tabular}
+\end{center}
+
 \newpage
 \section*{Answer Key \& Explanations (For Instructor Only)}
 \begin{itemize}
@@ -261,6 +434,55 @@ void matrix_op(int **A, int **B, int **C, int N) {
     \item \textbf{11. A} - Block size $B = 32$ bytes, so offset $b = \log_2(32) = 5$ bits. Cache size $C = 4$ KB $= 4096$ bytes. The number of sets $S = C / (B \times E) = 4096 / (32 \times 4) = 4096 / 128 = 32$ sets. The set index $s = \log_2(32) = 5$ bits. The tag bits $t = \text{total bits} - s - b = 16 - 5 - 5 = 6$ bits.
     
     \item \textbf{12. A} - Block 7 is located in Set 3 (binary \texttt{11}) and has a Tag of 4 (binary \texttt{0100}). The 8-bit address is constructed as Tag (4 bits) | Set (2 bits) | Offset (2 bits). Therefore, the first 6 bits of the address must be \texttt{010011}. The offset can be any 2-bit value (\texttt{00}, \texttt{01}, \texttt{10}, or \texttt{11}). The binary prefix \texttt{010011} corresponds to hex values \texttt{0x4C}, \texttt{0x4D}, \texttt{0x4E}, and \texttt{0x4F}. Only \texttt{0x4D} is listed as an option.
+
+    \item \textbf{13. B} - Trace each access using Cache Table A's format (4 tag, 2 set, 2 offset):
+    \begin{itemize}
+        \item \texttt{0x08} = \texttt{00001000} $\rightarrow$ Tag=0, Set=2, Offset=0. Set 2 has Block 4 (V=1, Tag=5) and Block 5 (V=0, Tag=1). Tag 0 $\neq$ 5 and Block 5 is invalid $\rightarrow$ \textbf{Miss}. Data loaded into Block 5.
+        \item \texttt{0x3C} = \texttt{00111100} $\rightarrow$ Tag=3, Set=3, Offset=0. Set 3 has Block 6 (V=0, Tag=9) and Block 7 (V=1, Tag=4). Tag 3 $\neq$ 4 and Block 6 is invalid $\rightarrow$ \textbf{Miss}. Data loaded into Block 6.
+        \item \texttt{0x0B} = \texttt{00001011} $\rightarrow$ Tag=0, Set=2, Offset=3. Set 2 now has Block 4 (V=1, Tag=5) and Block 5 (V=1, Tag=0). Tag 0 matches Block 5 $\rightarrow$ \textbf{Hit}.
+    \end{itemize}
+    Result: 1 hit, 2 misses. Option E is wrong because Block 4 is never evicted---the misses fill previously invalid blocks.
+
+    \item \textbf{14. B} - In a write-through policy, every write updates \textit{both} the cache and main memory. The write buffer is used so the CPU does not stall waiting for the slower main memory write to complete. Option A describes write-back behavior. Option E also describes write-back (deferred writes with dirty bits). Options C and D invert the update order or omit the cache update entirely, which is incorrect for write-through.
+
+    \item \textbf{15. C} - Conflict misses are misses in the direct-mapped cache that would have been \textit{hits} in a fully associative cache of the same size.
+    \begin{itemize}
+        \item \textbf{Direct-mapped} (all addresses map to Set 0 since $\text{addr} \mod 4 = 0$): Access 0: miss (cold). Access 4: miss (cold, evicts 0). Access 0: miss (evicts 4). Access 4: miss (evicts 0). Access 8: miss (cold, evicts 4). Total: 5 misses.
+        \item \textbf{Fully associative, 4 blocks}: Access 0: miss (cold). Access 4: miss (cold). Access 0: \textbf{hit}. Access 4: \textbf{hit}. Access 8: miss (cold). Total: 3 misses.
+        \item Accesses 3 and 4 (block addresses 0 and 4) are misses in DM but hits in FA $\rightarrow$ \textbf{2 conflict misses}.
+    \end{itemize}
+
+    \item \textbf{16. C} - Number of sets $S = \text{Lines} / \text{Associativity} = 256 / 8 = 32$. Set index bits $= \log_2(32) = 5$. Common error: forgetting to divide by associativity gives $\log_2(256) = 8$ (Option E).
+
+    \item \textbf{17. D} - Each 64-byte block holds $64 / 8 = 8$ doubles. With a stride of 4 elements, two stride-separated accesses land in the same block (e.g., indices 0 and 4 within a block of indices 0--7). The first is a compulsory miss; the second is a hit. Miss rate $= 1/2 = 0.5$. Common error: computing as if stride-1 access gives $1/8 = 0.125$ (Option B).
+
+    \item \textbf{18. A} - Trace from Cache Table A's initial state:
+    \begin{itemize}
+        \item \texttt{0x1E} = \texttt{00011110} $\rightarrow$ Tag=1, Set=3, Offset=2. Set 3: Block 6 (V=0) and Block 7 (V=1, Tag=4). Tag 1 $\neq$ 4; Block 6 is invalid $\rightarrow$ Miss. Load into Block 6: now V=1, Tag=1.
+        \item \texttt{0x4F} = \texttt{01001111} $\rightarrow$ Tag=4, Set=3, Offset=3. Set 3: Block 6 (V=1, Tag=1) and Block 7 (V=1, Tag=4). Tag 4 matches Block 7 $\rightarrow$ Hit.
+    \end{itemize}
+    Final state of Set 3: Block 6 is Valid with Tag 1, Block 7 is Valid with Tag 4. Option B is wrong because it assumes \texttt{0x1E} does not fill Block 6. Option E is wrong because it assumes \texttt{0x4F} overwrites Block 7's tag.
+
+    \item \textbf{19. E} - Spatial locality measures how close in memory successive accesses are. Stride-1 access (\texttt{a[i]} with \texttt{i++}) accesses consecutive memory locations, which is the best possible spatial locality. Option C (stride-8) and D (stride-16) skip elements. Option A (stride-$N$) jumps entire rows apart. Option B (random) has no spatial locality at all.
+
+    \item \textbf{20. C} - Total lines $= \text{sets} \times \text{ways} = 128 \times 4 = 512$. Block size $= \text{capacity} / \text{lines} = 32{,}768 / 512 = 64$ bytes. Common error: forgetting to multiply by associativity gives $32{,}768 / 128 = 256$ bytes (Option E).
+
+    \item \textbf{21. B} - Address \texttt{0x50} = \texttt{01010000}. Cache Table B format (3 tag, 2 set, 3 offset): Tag = \texttt{010} (2), Set = \texttt{10} (2), Offset = \texttt{000} (0). Set 2 has Block 2 (V=1, Tag=6). Tag 2 $\neq$ 6 $\rightarrow$ Miss. Since the cache is direct-mapped, Block 2 must be evicted. Block 2 has dirty = 1, meaning its data has been modified and differs from main memory. Under write-back policy, the dirty data \textit{must} be written back to main memory before the new data is loaded. Options C and E incorrectly claim dirty data can be discarded. Option D confuses the set mapping.
+
+    \item \textbf{22. C} - Offset bits $= \log_2(32) = 5$. Set index bits $= \log_2(64) = 6$. Tag bits $= 32 - 6 - 5 = 21$. Overhead per line $= 21 \text{ (tag)} + 1 \text{ (valid)} + 1 \text{ (dirty)} = 23$ bits. Total lines $= 64 \times 4 = 256$. Total overhead $= 256 \times 23 = 5888$ bits. Common errors: forgetting the dirty bit gives $256 \times 22 = 5632$ (Option B); forgetting both valid and dirty gives $256 \times 21 = 5376$ (Option A).
+
+    \item \textbf{23. E} - Code Snippet 2 traverses the matrix in column-major order: the inner loop increments \texttt{i} (the row index) while \texttt{j} (the column index) is fixed. In row-major storage, \texttt{A[i][j]} and \texttt{A[i+1][j]} are an entire row apart ($64 \times 4 = 256$ bytes). With 16-byte blocks ($= 4$ ints per block), consecutive inner-loop accesses are $256 / 16 = 16$ blocks apart. Since the cache cannot hold two full rows, blocks loaded for row \texttt{i} are evicted long before row \texttt{i} is accessed again in the next column. Every single access is a miss. Miss rate $= 1.0$. Common error: confusing with row-major traversal gives $1/4 = 0.25$ (Option B).
+
+    \item \textbf{24. B} - Address \texttt{0x7D} is \texttt{0111 1101} in binary. Based on Cache Table C's format (6 bits of tag, 2 bits of block offset): Tag = \texttt{011111} = \texttt{0x1F}, Offset = \texttt{01} (1). Looking at Cache Table C, Block 1 has a matching Tag of \texttt{0x1F}, but its Valid bit is 0. Since the block is invalid, this access results in a miss mapped to Block 1.
+
+    \item \textbf{25. A} - Let us trace the operations step-by-step:
+    \begin{itemize}
+        \item \textbf{1. Write to \texttt{0x10}}: The cache is empty (cold miss). Because the cache uses a \textit{write-allocate} policy, a write-miss loads the block containing \texttt{0x10} from memory into the cache first, and then updates the block in the cache. The cache line becomes Valid = 1 and Dirty = 1. Memory writes: 0. Cache hits: 0.
+        \item \textbf{2. Read from \texttt{0x10}}: The block containing \texttt{0x10} is in the cache. This is a cache hit. Memory writes: 0. Cache hits: 1.
+        \item \textbf{3. Write to \texttt{0x20}}: Address \texttt{0x20} is in a different block. Since the cache has only 1 set/block, this is a miss and results in conflict eviction of the block containing \texttt{0x10}. Because the \texttt{0x10} block is Dirty = 1, it must be written back to main memory. Memory writes: 1. Under write-allocate, the block containing \texttt{0x20} is loaded from memory into the cache, and then updated. The cache line becomes Valid = 1, Tag matches \texttt{0x20}, Dirty = 1. Cache hits: 1.
+        \item \textbf{4. Write to \texttt{0x10}}: Address \texttt{0x10} is a miss, resulting in eviction of the block containing \texttt{0x20}. Since the \texttt{0x20} block is Dirty = 1, it is written back to main memory. Memory writes: 2. The block containing \texttt{0x10} is loaded into the cache and updated (Valid = 1, Dirty = 1). Cache hits: 1.
+    \end{itemize}
+    Total hits: 1. Total memory writes: 2.
 \end{itemize}
 
 \end{document}
