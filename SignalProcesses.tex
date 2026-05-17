@@ -1,0 +1,853 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+% Consistent code styling
+\lstset{
+    language=C,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    breaklines=true,
+    showstringspaces=false,
+    frame=tb
+}
+
+\begin{document}
+
+\begin{center}
+    \Large \textbf{Processes, Signals, and System Control}
+\end{center}
+\vspace{0.5cm}
+
+\section*{Part 1: Multiple Choice Questions}
+
+\begin{enumerate}
+    % Question 1: Complex Process Graph Analysis
+    \item Analyze the function \textbf{Code Snippet Alpha} and the corresponding \textbf{Process Graph G} provided in the Reference Material. Which of the following output sequences represents a \textbf{valid total ordering} (topological sort) that could be produced by this program?
+    \begin{enumerate}
+        \item A. A $\to$ B $\to$ D $\to$ C $\to$ C $\to$ D
+        \item B. A $\to$ B $\to$ C $\to$ D $\to$ C $\to$ D
+        \item C. A $\to$ D $\to$ B $\to$ C $\to$ C $\to$ D
+        \item D. A $\to$ B $\to$ C $\to$ C $\to$ D $\to$ D
+        \item E. A $\to$ B $\to$ C $\to$ C $\to$ D
+    \end{enumerate}
+
+    % Question 2: Handler Safety (Omega)
+    \item Based on the rules of \textbf{Safe Signal Handling} (G0-G5) and \textbf{Async-Signal-Safety}, identify the fatal flaw in \texttt{handler\_omega} found in the \textbf{Handler Library}.
+    \begin{enumerate}
+        \item A. It fails to block signals of the same type, leading to recursive exhaustion of the stack.
+        \item B. It calls \texttt{printf}, which is not async-signal-safe and may cause a deadlock if the main program was interrupted while holding a \texttt{stdout} lock.
+        \item C. It uses a \texttt{while} loop to reap children, which is "wasteful" compared to a single \texttt{if} statement.
+        \item D. It does not use \texttt{siglongjmp}, meaning the process cannot resume its previous instruction.
+        \item E. It fails to initialize the \texttt{sigset\_t} mask using \texttt{sigfillset}.
+    \end{enumerate}
+
+    % Question 3: Process Graphs (Fork Count)
+    \item Consider the program \textbf{Process Code A}. How many total times will the character \texttt{'Z'} be printed to standard output?
+    \begin{enumerate}
+        \item A. 6 \quad B. 7 \quad C. 8 \quad D. 14 \quad E. 15
+    \end{enumerate}
+
+    % Question 4: Signal Pending/Blocking logic
+    \item A process executes \texttt{sigprocmask} to block \texttt{SIGCHLD}. While the signal is blocked, five of its child processes terminate. Immediately after the parent calls \texttt{sigprocmask} to unblock \texttt{SIGCHLD}, how many times will a correctly implemented (using a \texttt{while} loop) \texttt{SIGCHLD} handler be triggered?
+    \begin{enumerate}
+        \item A. Exactly 0 times.
+        \item B. Exactly 1 time.
+        \item C. Exactly 5 times.
+        \item D. Between 1 and 5 times, depending on the kernel scheduler.
+        \item E. The process will deadlock.
+    \end{enumerate}
+
+    % Question 5: Signal Safety / Guidelines
+    \item Analyze the signal handlers provided in \textbf{Handler Library}. Which of the following statements regarding their safety and correctness is \textbf{TRUE}?
+    \begin{enumerate}
+        \item A. \texttt{handler\_alpha} is safe because \texttt{printf} is thread-safe in modern POSIX.
+        \item B. \texttt{handler\_sigma} is incorrect because it fails to preserve \texttt{errno}, potentially corrupting the main program's state.
+        \item C. \texttt{handler\_pi} is perfectly safe and follows all G0-G5 guidelines.
+        \item D. \texttt{handler\_delta} is the most efficient way to reap exactly five children.
+        \item E. All four handlers are async-signal-safe.
+    \end{enumerate}
+
+    % Question 6: Race Conditions
+    \item In \textbf{Shell Code B}, there is a subtle synchronization error (race condition). What is the specific consequence of this race?
+    \begin{enumerate}
+        \item A. The child process will receive a \texttt{SIGKILL} before it can execute \texttt{execve}.
+        \item B. If the child terminates and the \texttt{SIGCHLD} handler runs before the parent calls \texttt{addjob}, the program may attempt to \texttt{deletejob} a PID that hasn't been added yet.
+        \item C. The \texttt{init} process (PID 1) will prematurely reap the child, causing \texttt{waitpid} to fail.
+        \item D. The \texttt{mask\_all} variable causes the parent to block itself permanently.
+        \item E. There is no race condition; the use of \texttt{Sigfillset} prevents all concurrency issues.
+    \end{enumerate}
+
+    % Question 7: Nonlocal Jumps
+    \item Consider the execution of \textbf{Jump Code C}. What is the final value of the global variable \texttt{val} printed in \texttt{main}?
+    \begin{enumerate}
+        \item A. 1 \quad B. 2 \quad C. 10 \quad D. 13 \quad E. 0 (Undefined Behavior)
+    \end{enumerate}
+
+    % Question 8: Sigsuspend vs Pause
+    \item A programmer attempts to wait for a signal using the following code: \texttt{while(!flag) pause();}. Why is this considered "buggy" compared to \texttt{sigsuspend}?
+    \begin{enumerate}
+        \item A. \texttt{pause()} consumes 100\% of the CPU cycles while waiting.
+        \item B. If the signal arrives after the \texttt{while} check but before \texttt{pause()} is called, the process may sleep forever.
+        \item C. \texttt{pause()} can only be interrupted by \texttt{SIGINT}, not \texttt{SIGCHLD}.
+        \item D. \texttt{sigsuspend} is a user-level function, whereas \texttt{pause} is a slow system call.
+        \item E. \texttt{flag} must be a \texttt{struct}, and \texttt{pause} only accepts integers.
+    \end{enumerate}
+
+    % Question 9: kill() and PGIDs
+    \item A process with PID 5000 is the leader of a process group with PGID 5000. It has three children: PID 5001, 5002, and 5003, all in the same group. If the process executes \texttt{kill(-5000, SIGKILL)}, what happens?
+    \begin{enumerate}
+        \item A. Only PID 5000 is terminated.
+        \item B. Only PIDs 5001, 5002, and 5003 are terminated.
+        \item C. All processes in the group (5000, 5001, 5002, 5003) are terminated.
+        \item D. The command fails because the PID argument is negative.
+        \item E. The kernel sends the signal to the \texttt{init} process instead.
+    \end{enumerate}
+
+    % Question 10: Pending/Blocked bit vectors
+    \item When the kernel is returning from an exception handler, it computes the bitwise expression \texttt{pnb = pending \& ~blocked}. If \texttt{pnb} is non-zero, what is the kernel's next action?
+    \begin{enumerate}
+        \item A. It forces the process to terminate immediately.
+        \item B. It clears all bits in the \texttt{pending} vector.
+        \item C. It chooses the least non-zero bit in \texttt{pnb} and forces the process to receive that signal.
+        \item D. It returns to the \texttt{I\_next} instruction in the user code without changes.
+        \item E. It increments the process's priority in the OS scheduler.
+    \end{enumerate}
+    % Question 11: Exception Classification
+    \item A user-mode program executes a division instruction where the divisor is zero. The CPU immediately transfers control to an OS handler. This event is best classified as a:
+    \begin{enumerate}
+        \item A. An asynchronous interrupt, because the CPU detects it at the hardware level.
+        \item B. A synchronous trap, because the program intentionally requested the division.
+        \item C. A synchronous fault, because it is caused by the current instruction and the handler may attempt to re-execute it or abort.
+        \item D. A synchronous abort, because divide-by-zero is always unrecoverable.
+        \item E. An asynchronous fault, because the result depends on the data, not the instruction stream.
+    \end{enumerate}
+
+    % Question 12: Zombie and Orphan Processes
+    \item A parent process \texttt{P} forks a child \texttt{C}. \texttt{C} terminates (calls \texttt{exit(0)}), but \texttt{P} never calls \texttt{wait} or \texttt{waitpid}. Later, \texttt{P} itself terminates. Which of the following best describes the lifecycle of \texttt{C}?
+    \begin{enumerate}
+        \item A. \texttt{C} remains a zombie forever, leaking kernel resources permanently.
+        \item B. \texttt{C} becomes a zombie after it exits. When \texttt{P} terminates, \texttt{C} is adopted by \texttt{init} (PID 1), which reaps it.
+        \item C. \texttt{C} is immediately destroyed by the kernel the moment it calls \texttt{exit(0)}, freeing all resources.
+        \item D. \texttt{C} becomes an orphan first, then a zombie, in that order.
+        \item E. The kernel automatically reaps \texttt{C} before \texttt{P} terminates, so no zombie is ever created.
+    \end{enumerate}
+
+    % Question 13: waitpid status macros
+    \item A parent process calls \texttt{waitpid(-1, \&status, WUNTRACED)}. The call returns because a child was stopped by a \texttt{SIGTSTP} signal. Which macro should the parent use to confirm this, and what does \texttt{WEXITSTATUS(status)} return in this case?
+    \begin{enumerate}
+        \item A. \texttt{WIFEXITED(status)} returns true; \texttt{WEXITSTATUS(status)} returns the signal number.
+        \item B. \texttt{WIFSTOPPED(status)} returns true; calling \texttt{WEXITSTATUS(status)} is logically incorrect (though it may return the signal number on Linux).
+        \item C. \texttt{WIFSIGNALED(status)} returns true; \texttt{WEXITSTATUS(status)} returns \texttt{SIGTSTP}.
+        \item D. \texttt{WIFSTOPPED(status)} returns true; \texttt{WEXITSTATUS(status)} returns 0.
+        \item E. \texttt{WIFCONTINUED(status)} returns true; \texttt{WEXITSTATUS(status)} returns $-1$.
+    \end{enumerate}
+
+    % Question 14: execve semantics
+    \item After a successful call to \texttt{execve("/bin/ls", argv, envp)} in a child process, which of the following is \textbf{TRUE}?
+    \begin{enumerate}
+        \item A. The child's PID changes to a new value assigned by the kernel.
+        \item B. The child's code, data, heap, and stack are overwritten, but its PID, open file descriptors, and signal context are retained.
+        \item C. The child's open file descriptors are all closed automatically.
+        \item D. \texttt{execve} creates a new child process to run \texttt{/bin/ls}.
+        \item E. \texttt{execve} returns 0 on success and $-1$ on failure.
+    \end{enumerate}
+
+    % Question 15: CPU Utilization Formula
+    \item A system has 4 processes in its ready queue. Each process spends 60\% of its time waiting for I/O. Using the formula \texttt{CPU utilization = $1 - p^n$}, what is the approximate CPU utilization?
+    \begin{enumerate}
+        \item A. 40\%
+        \item B. 60\%
+        \item C. 76\%
+        \item D. 87\%
+        \item E. 97\%
+    \end{enumerate}
+
+    % Question 16: Process States
+    \item A process is currently executing on the CPU when the kernel preempts it to schedule another process. The original process moves from the \textbf{Running} state to which state?
+    \begin{enumerate}
+        \item A. Terminated
+        \item B. Blocked (Stopped)
+        \item C. Ready (Runnable)
+        \item D. Suspended
+        \item E. Zombie
+    \end{enumerate}
+
+    % Question 17: Signal Handler Installation
+    \item Consider the following code: \texttt{signal(SIGINT, SIG\_IGN)}. What is the effect of this call?
+    \begin{enumerate}
+        \item A. The process will terminate immediately upon receiving \texttt{SIGINT}.
+        \item B. The process installs a custom handler function named \texttt{SIG\_IGN} for \texttt{SIGINT}.
+        \item C. The process will ignore all future \texttt{SIGINT} signals; typing Ctrl-C will have no effect.
+        \item D. The process restores the default action for \texttt{SIGINT}.
+        \item E. The call fails because \texttt{SIGINT} cannot be ignored.
+    \end{enumerate}
+
+    % Question 18: volatile sig_atomic_t
+    \item A signal handler sets a global flag \texttt{done = 1}, and the main program loops with \texttt{while(!done)}. The flag is declared as \texttt{int done = 0;}. The program is compiled with \texttt{-O2} optimization. What problem can occur, and what is the correct declaration?
+    \begin{enumerate}
+        \item A. No problem occurs; the compiler always re-reads globals from memory.
+        \item B. The compiler may cache \texttt{done} in a register, causing the main loop to spin forever. Declare as \texttt{volatile sig\_atomic\_t done}.
+        \item C. The signal handler will segfault because \texttt{done} is not atomic. Declare as \texttt{\_Atomic int done}.
+        \item D. The handler and main program will deadlock. Declare as \texttt{static int done}.
+        \item E. The compiler will inline the handler, eliminating the loop entirely.
+    \end{enumerate}
+
+    % Question 19: Portable Signal Handling (sigaction)
+    \item What problem does the \texttt{sigaction} wrapper (often called \texttt{Signal}) solve compared to the raw \texttt{signal()} system call?
+    \begin{enumerate}
+        \item A. \texttt{signal()} cannot install handlers for \texttt{SIGKILL} and \texttt{SIGSTOP}, but \texttt{sigaction} can.
+        \item B. On some older Unix systems, \texttt{signal()} resets the handler to \texttt{SIG\_DFL} after catching one signal, and interrupted system calls may return \texttt{EINTR}. \texttt{sigaction} with \texttt{SA\_RESTART} provides consistent, portable behavior.
+        \item C. \texttt{signal()} is not a real system call; it is emulated in user space.
+        \item D. \texttt{sigaction} allows handlers to take three arguments instead of one.
+        \item E. \texttt{signal()} cannot block signals of the type currently being handled.
+    \end{enumerate}
+
+    % Question 20: Corrected Shell Race Fix
+    \item Analyze \textbf{Shell Code D} (the corrected version). Why does it block \texttt{SIGCHLD} \emph{before} calling \texttt{fork()}, and then unblock it in the child immediately after?
+    \begin{enumerate}
+        \item A. To prevent the child from ever receiving \texttt{SIGCHLD} signals from its own children.
+        \item B. To ensure the parent's \texttt{addjob()} completes before the \texttt{SIGCHLD} handler can run \texttt{deletejob()}, while the child unblocks so it does not inherit the blocked mask into the new program.
+        \item C. To make \texttt{fork()} execute atomically, preventing any context switches during the call.
+        \item D. To prevent the parent from being interrupted during the \texttt{execve()} call.
+        \item E. Blocking before fork is unnecessary; the \texttt{sigprocmask} calls are redundant safety checks.
+    \end{enumerate}
+    % Question 21: sigsetjmp/siglongjmp vs setjmp/longjmp
+    \item When performing a nonlocal jump from inside a signal handler, why must \texttt{sigsetjmp}/\texttt{siglongjmp} be used instead of \texttt{setjmp}/\texttt{longjmp}?
+    \begin{enumerate}
+        \item A. \texttt{setjmp} cannot be called inside a signal handler.
+        \item B. \texttt{longjmp} causes the process to terminate when called from a handler.
+        \item C. \texttt{sigsetjmp} saves and \texttt{siglongjmp} restores the signal mask, whereas \texttt{setjmp}/\texttt{longjmp} may leave signals permanently blocked.
+        \item D. \texttt{siglongjmp} is async-signal-safe, while \texttt{longjmp} is not.
+        \item E. There is no difference; both pairs behave identically in all cases.
+    \end{enumerate}
+
+    % Question 22: Implicit signal blocking during handler
+    \item While a handler for \texttt{SIGUSR1} is executing, a second \texttt{SIGUSR1} is delivered to the process. Then a third \texttt{SIGUSR1} arrives before the handler returns. How many total times will the handler execute (including the initial invocation)?
+    \begin{enumerate}
+        \item A. 1 (the second and third are both lost).
+        \item B. 2 (one pending signal is delivered after the handler returns; the third is lost).
+        \item C. 3 (all three signals are queued and delivered).
+        \item D. 2 or 3, depending on whether the kernel queues signals.
+        \item E. The behavior is undefined; nested signals always crash the process.
+    \end{enumerate}
+
+    % Question 23: SIGKILL/SIGSTOP cannot be caught
+    \item A programmer writes \texttt{signal(SIGKILL, my\_handler)} to install a custom handler for \texttt{SIGKILL}. What happens?
+    \begin{enumerate}
+        \item A. The handler is installed successfully and will catch the next \texttt{SIGKILL}.
+        \item B. The handler is installed but the kernel ignores it and uses the default action anyway.
+        \item C. The \texttt{signal()} call returns \texttt{SIG\_ERR}; \texttt{SIGKILL} (and \texttt{SIGSTOP}) cannot be caught or ignored.
+        \item D. The process immediately receives a \texttt{SIGKILL} and terminates.
+        \item E. The call succeeds but only works for \texttt{SIGKILL} signals sent via \texttt{kill()}, not from the kernel.
+    \end{enumerate}
+
+    % Question 24: fork() with buffered printf
+    \item Analyze \textbf{Process Code B}. What is the total number of lines printed to the terminal when running with output redirected to a file vs.\ running in a terminal directly?
+    \begin{enumerate}
+        \item A. 4 lines in both cases.
+        \item B. 2 lines in both cases.
+        \item C. 3 lines in both cases.
+        \item D. 4 lines in a terminal, 3 lines when redirected to a file.
+        \item E. 2 lines in a terminal, 4 lines when redirected to a file.
+    \end{enumerate}
+
+    % Question 25: Handler modifying shared data
+    \item Analyze \textbf{Code Snippet Beta}. The main loop reads \texttt{counter} and the handler increments it. Suppose 10 \texttt{SIGUSR1} signals are sent rapidly while the main program is running. What is the most likely final value of \texttt{counter}?
+    \begin{enumerate}
+        \item A. Exactly 10.
+        \item B. Exactly 1.
+        \item C. Between 1 and 10 (inclusive), because pending signals of the same type are not queued.
+        \item D. 0, because the handler never actually modifies the variable.
+        \item E. Undefined behavior due to a data race; the program may crash.
+    \end{enumerate}
+
+    % Question 26: WNOHANG semantics
+    \item A parent has 5 running children and calls \texttt{waitpid(-1, \&status, WNOHANG)}. None of the children have terminated yet. What does the call return?
+    \begin{enumerate}
+        \item A. $-1$ with \texttt{errno} set to \texttt{ECHILD}.
+        \item B. The PID of the first child created.
+        \item C. 0, indicating that no child has terminated yet.
+        \item D. The call blocks until one child terminates.
+        \item E. $-1$ with \texttt{errno} set to \texttt{EINTR}.
+    \end{enumerate}
+
+    % Question 27: Exception table and syscall
+    \item On x86-64 Linux, the \texttt{read()} function in a user program triggers a system call. What is the mechanism by which control transfers to the kernel?
+    \begin{enumerate}
+        \item A. The CPU jumps to a hardcoded kernel address stored in the program binary.
+        \item B. The user program calls \texttt{fork()} which internally invokes the kernel.
+        \item C. The \texttt{syscall} instruction causes a trap (synchronous exception); the CPU looks up the handler via the exception table and transfers to kernel mode.
+        \item D. The OS periodically polls user programs for pending system call requests.
+        \item E. A hardware interrupt is generated by the memory controller to invoke the kernel.
+    \end{enumerate}
+
+    % Question 28: Nested signal handlers
+    \item A process has installed handlers for both \texttt{SIGINT} and \texttt{SIGCHLD}. While the \texttt{SIGCHLD} handler is executing, a \texttt{SIGINT} signal arrives. What happens?
+    \begin{enumerate}
+        \item A. The \texttt{SIGINT} is ignored until the process returns to \texttt{main()}.
+        \item B. The \texttt{SIGCHLD} handler is interrupted, the \texttt{SIGINT} handler runs, and then control returns to the \texttt{SIGCHLD} handler.
+        \item C. Both handlers execute simultaneously in separate threads.
+        \item D. The process terminates immediately because signals cannot nest.
+        \item E. The \texttt{SIGINT} is queued and delivered only after all pending \texttt{SIGCHLD} signals are processed.
+    \end{enumerate}
+
+    % Question 29: wait() reaping order
+    \item Analyze \textbf{Process Code C}. The parent creates $N=3$ children with exit statuses 100, 101, and 102. It then reaps them using \texttt{wait()} in a loop. In what order are the children reaped?
+    \begin{enumerate}
+        \item A. Always in the order they were forked: exit status 100, 101, 102.
+        \item B. Always in reverse fork order: 102, 101, 100.
+        \item C. In an arbitrary order determined by the kernel scheduler---whichever terminates first is reaped first.
+        \item D. The parent always reaps the child with the lowest PID first.
+        \item E. The parent always reaps the child with the highest exit status first.
+    \end{enumerate}
+
+    % Question 30: sigsetjmp restart pattern
+    \item Analyze \textbf{Jump Code E} (the ``cute program''). If the user types Ctrl-C three times (sending \texttt{SIGINT} three times), what is printed after the initial ``starting'' message?
+    \begin{enumerate}
+        \item A. Three ``restarting'' messages, then the program terminates.
+        \item B. Three ``restarting'' messages, and the program continues with ``processing...'' between each.
+        \item C. One ``restarting'' message, then the program terminates.
+        \item D. Nothing; the program ignores \texttt{SIGINT} after the first catch.
+        \item E. The program crashes with a segfault on the second \texttt{siglongjmp}.
+    \end{enumerate}
+
+    % =============================================
+    % Part 2: Buggy Handler Gallery Questions
+    % =============================================
+
+    \newpage
+    \section*{Part 2: Buggy Handler Gallery}
+    \textit{Questions 31--36 refer to the six handlers in the \textbf{Buggy Handler Gallery} in the Reference Material. Each handler contains exactly one critical flaw. Identify it.}
+    \vspace{0.3cm}
+
+    % Question 31: buggy_handler_1
+    \item Identify the critical flaw in \texttt{buggy\_handler\_1} from the \textbf{Buggy Handler Gallery}.
+    \begin{enumerate}
+        \item A. It uses \texttt{wait()} inside a \texttt{while} loop; if there are remaining running children, \texttt{wait()} will block indefinitely, hanging the main program.
+        \item B. It fails to save and restore \texttt{errno}.
+        \item C. It calls \texttt{Sio\_puts}, which is not async-signal-safe.
+        \item D. It does not block other signals while modifying \texttt{reaped\_count}.
+        \item E. The \texttt{while} loop will spin forever because \texttt{wait()} never returns $-1$.
+    \end{enumerate}
+
+    % Question 32: buggy_handler_2
+    \item Identify the critical flaw in \texttt{buggy\_handler\_2} from the \textbf{Buggy Handler Gallery}.
+    \begin{enumerate}
+        \item A. It calls \texttt{malloc} inside a signal handler, which is not async-signal-safe and may corrupt the heap if the main program was interrupted mid-\texttt{malloc}.
+        \item B. It fails to free the allocated memory, causing a memory leak.
+        \item C. It uses \texttt{sprintf} instead of \texttt{snprintf}, risking a buffer overflow.
+        \item D. The \texttt{free()} at the end makes the handler safe.
+        \item E. It should use \texttt{calloc} instead of \texttt{malloc}.
+    \end{enumerate}
+
+    % Question 33: buggy_handler_3
+    \item Identify the critical flaw in \texttt{buggy\_handler\_3} from the \textbf{Buggy Handler Gallery}.
+    \begin{enumerate}
+        \item A. It calls \texttt{Sio\_puts}, which is not async-signal-safe.
+        \item B. It uses \texttt{exit()} instead of \texttt{\_exit()}, which is not async-signal-safe because \texttt{exit()} flushes \texttt{stdio} buffers and runs \texttt{atexit} handlers, potentially causing deadlock or corruption.
+        \item C. It fails to restore the previous signal mask.
+        \item D. The global \texttt{error\_flag} should be declared \texttt{static}.
+        \item E. The handler should call \texttt{abort()} instead of \texttt{exit()}.
+    \end{enumerate}
+
+    % Question 34: buggy_handler_4
+    \item Identify the critical flaw in \texttt{buggy\_handler\_4} from the \textbf{Buggy Handler Gallery}.
+    \begin{enumerate}
+        \item A. \texttt{waitpid} should use 0 instead of \texttt{WNOHANG}.
+        \item B. It fails to save and restore \texttt{errno}. Since \texttt{waitpid} modifies \texttt{errno} (e.g., setting it to \texttt{ECHILD}), the main program's \texttt{errno} may be silently corrupted.
+        \item C. It uses a \texttt{while} loop, which wastes CPU cycles.
+        \item D. It should use \texttt{wait()} instead of \texttt{waitpid()}.
+        \item E. The \texttt{Sio\_putl} call is not async-signal-safe.
+    \end{enumerate}
+
+    % Question 35: buggy_handler_5
+    \item Identify the critical flaw in \texttt{buggy\_handler\_5} from the \textbf{Buggy Handler Gallery}.
+    \begin{enumerate}
+        \item A. It fails to save and restore \texttt{errno}.
+        \item B. The global \texttt{count} is not declared \texttt{volatile}, so the compiler may optimize away reads in the main program.
+        \item C. It reaps only one child per invocation using \texttt{if} instead of \texttt{while}. If multiple children terminate while the signal is blocked, only one is reaped and the rest become permanent zombies.
+        \item D. It should call \texttt{wait()} instead of \texttt{waitpid()}.
+        \item E. The \texttt{WNOHANG} flag causes the handler to miss terminated children.
+    \end{enumerate}
+
+    % Question 36: buggy_handler_6
+    \item Identify the critical flaw in \texttt{buggy\_handler\_6} from the \textbf{Buggy Handler Gallery}.
+    \begin{enumerate}
+        \item A. It saves \texttt{errno} but forgets to restore it on the error path (the \texttt{Sio\_error} branch exits without restoring).
+        \item B. The \texttt{shared\_data} access is not protected; it should block all signals during modification to prevent corruption if a second signal of a different type interrupts the handler mid-update.
+        \item C. It uses \texttt{Sio\_puts}, which is not async-signal-safe.
+        \item D. It should declare \texttt{shared\_data} as \texttt{const}.
+        \item E. It fails to call \texttt{waitpid} to reap children.
+    \end{enumerate}
+
+    \vspace{0.5cm}
+    \section*{Part 3: Additional Questions}
+
+    % Question 37: Complex fork+exec+wait
+    \item Analyze \textbf{Process Code D}. The parent forks a child, the child calls \texttt{execve} to run \texttt{/bin/echo}. The parent waits and then prints the child's exit status. If \texttt{/bin/echo} executes successfully, what does the parent print?
+    \begin{enumerate}
+        \item A. ``Child exited with status 1''
+        \item B. ``Child exited with status 0''
+        \item C. ``Child terminated by signal''
+        \item D. The parent hangs forever because \texttt{execve} never returns.
+        \item E. The output is undefined because \texttt{execve} destroys the child's return value.
+    \end{enumerate}
+
+    % Question 38: SIGTSTP / SIGCONT job control
+    \item A foreground process group (PGID 4000) contains processes 4000, 4001, and 4002. The user presses Ctrl-Z. Which signal is sent, to which processes, and what is the default action?
+    \begin{enumerate}
+        \item A. \texttt{SIGINT} is sent to PID 4000 only; default action is to terminate.
+        \item B. \texttt{SIGTSTP} is sent to all processes in the foreground group (4000, 4001, 4002); default action is to stop (suspend) each process.
+        \item C. \texttt{SIGSTOP} is sent to all processes in the foreground group; default action is to terminate.
+        \item D. \texttt{SIGTSTP} is sent only to the group leader (PID 4000); default action is to stop it.
+        \item E. \texttt{SIGKILL} is sent to all foreground processes; they are terminated immediately.
+    \end{enumerate}
+
+    % Question 39: sigprocmask SIG_BLOCK vs SIG_SETMASK
+    \item A process executes the following sequence:
+    \begin{verbatim}
+    sigemptyset(&mask); sigaddset(&mask, SIGINT);
+    sigprocmask(SIG_BLOCK, &mask, &prev);  /* Line 1 */
+    sigaddset(&mask, SIGCHLD);
+    sigprocmask(SIG_BLOCK, &mask, NULL);   /* Line 2 */
+    sigprocmask(SIG_SETMASK, &prev, NULL); /* Line 3 */
+    \end{verbatim}
+    After Line 3, which signals are blocked (assuming none were blocked initially)?
+    \begin{enumerate}
+        \item A. \texttt{SIGINT} and \texttt{SIGCHLD} are both blocked.
+        \item B. Only \texttt{SIGINT} is blocked.
+        \item C. Only \texttt{SIGCHLD} is blocked.
+        \item D. No signals are blocked (the mask is restored to the original state).
+        \item E. All signals are blocked.
+    \end{enumerate}
+
+    % Question 40: _exit vs exit in forked child
+    \item In a forked child process that will call \texttt{execve}, the code uses \texttt{\_exit(EXIT\_FAILURE)} as a fallback if \texttt{execve} fails. Why is \texttt{\_exit} preferred over \texttt{exit} in this case?
+    \begin{enumerate}
+        \item A. \texttt{\_exit} is faster because it skips the kernel.
+        \item B. \texttt{exit} flushes \texttt{stdio} buffers (potentially duplicating parent output) and runs \texttt{atexit} handlers registered by the parent. \texttt{\_exit} terminates immediately without these side effects.
+        \item C. \texttt{\_exit} sends a \texttt{SIGCHLD} to the parent, while \texttt{exit} does not.
+        \item D. \texttt{exit} causes the child to become an orphan instead of a zombie.
+        \item E. There is no difference; both are equivalent in a forked child.
+    \end{enumerate}
+
+    % Question 41: Total process count
+    \item How many total processes (including the original) exist after the following code executes?
+    \begin{verbatim}
+    fork();
+    fork();
+    fork();
+    \end{verbatim}
+    \begin{enumerate}
+        \item A. 3 \quad B. 4 \quad C. 6 \quad D. 7 \quad E. 8
+    \end{enumerate}
+
+    % Question 42: Concurrent output possibilities
+    \item Analyze \textbf{Process Code E}. How many \textbf{distinct} output orderings are possible?
+    \begin{enumerate}
+        \item A. 1 \quad B. 2 \quad C. 3 \quad D. 4 \quad E. 6
+    \end{enumerate}
+
+\end{enumerate}
+
+\newpage
+\section*{Reference Material}
+
+\subsection*{Process Graphs and Snippets}
+
+\textbf{Code Snippet Alpha}
+\begin{lstlisting}
+void fork_complex() {
+    printf("A");
+    if (fork() == 0) {
+        printf("B");
+        fork();
+        printf("C");
+        exit(0);
+    }
+    wait(NULL);
+    printf("D");
+}
+\end{lstlisting}
+
+\textbf{Process Graph G} (For Snippet Alpha)
+\begin{center}
+\begin{tikzpicture}[node distance=1.5cm, every node/.style={draw, circle, inner sep=2pt, font=\scriptsize}]
+    \node (A) {printf("A")};
+    \node (F1) [right=of A] {fork()};
+    \node (B) [above right=0.8cm and 1cm of F1] {printf("B")};
+    \node (F2) [right=of B] {fork()};
+    \node (C1) [above right=0.5cm and 1cm of F2] {printf("C")};
+    \node (C2) [below right=0.5cm and 1cm of F2] {printf("C")};
+    \node (D_wait) [below right=0.8cm and 1cm of F1] {wait(NULL)};
+    \node (E) [right=4.5cm of D_wait] {printf("D")};
+
+    \draw [-Stealth] (A) -- (F1);
+    \draw [-Stealth] (F1) -- node[above left, draw=none] {child} (B);
+    \draw [-Stealth] (F1) -- node[below left, draw=none] {parent} (D_wait);
+    \draw [-Stealth] (B) -- (F2);
+    \draw [-Stealth] (F2) -- (C1);
+    \draw [-Stealth] (F2) -- (C2);
+    \draw [-Stealth] (C1) -- (E);
+    \draw [-Stealth] (C2) -- (E);
+    \draw [-Stealth] (D_wait) -- (E);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Process Code A}
+\begin{lstlisting}
+int main() {
+    printf("Z");
+    if (fork() == 0) {
+        fork();
+        printf("Z");
+    } else {
+        if (fork() != 0) {
+            printf("Z");
+        }
+    }
+    return 0;
+}
+\end{lstlisting}
+
+\subsection*{Signal Handlers and Shells}
+
+\textbf{Handler Library}
+\begin{lstlisting}
+volatile sig_atomic_t flag = 0;
+int global_counter = 0;
+
+void handler_omega(int sig) {
+    int old_errno = errno;
+    printf("Signal %d received! Count: %d\n", sig, global_counter);
+    global_counter++;
+    errno = old_errno;
+}
+
+void handler_sigma(int sig) {
+    while (waitpid(-1, NULL, WNOHANG) > 0)
+        global_counter++;
+}
+
+void handler_alpha(int sig) {
+    printf("Caught signal %d\n", sig); 
+}
+
+void handler_pi(int sig) {
+    sigset_t mask, prev;
+    sigfillset(&mask);
+    sigprocmask(SIG_BLOCK, &mask, &prev);
+    global_counter--;
+    sigprocmask(SIG_SETMASK, &prev, NULL);
+}
+
+void handler_delta(int sig) {
+    int status;
+    if (wait(&status) > 0) { global_counter++; }
+}
+\end{lstlisting}
+
+\textbf{Shell Code B}
+\begin{lstlisting}
+/* Inside a shell loop */
+sigfillset(&mask_all);
+Signal(SIGCHLD, handler); // handler calls deletejob(pid)
+while (1) {
+    if ((pid = Fork()) == 0) { /* Child */
+        Execve("/bin/ls", argv, NULL);
+    }
+    /* Parent */
+    addjob(pid); 
+}
+\end{lstlisting}
+
+\textbf{Jump Code C}
+\begin{lstlisting}
+jmp_buf buf;
+int val = 0;
+void foo(int n) {
+    val += n;
+    longjmp(buf, 2);
+}
+int main() {
+    int result = setjmp(buf);
+    if (result == 0) {
+        val = 10;
+        foo(1);
+    } else {
+        val += result;
+    }
+    printf("%d\n", val);
+    return 0;
+}
+\end{lstlisting}
+
+\textbf{Process Code B}
+\begin{lstlisting}
+int main() {
+    printf("hello ");  /* Note: no newline */
+    fork();
+    printf("world\n");
+    return 0;
+}
+\end{lstlisting}
+
+\textbf{Process Code C}
+\begin{lstlisting}
+#define N 3
+int main() {
+    pid_t pid[N];
+    int i, child_status;
+    for (i = 0; i < N; i++)
+        if ((pid[i] = fork()) == 0)
+            exit(100 + i);  /* Child */
+    for (i = 0; i < N; i++) {  /* Parent */
+        pid_t wpid = wait(&child_status);
+        if (WIFEXITED(child_status))
+            printf("Child %d terminated with exit status %d\n",
+                   wpid, WEXITSTATUS(child_status));
+        else
+            printf("Child %d terminated abnormally\n", wpid);
+    }
+}
+\end{lstlisting}
+
+\textbf{Code Snippet Beta}
+\begin{lstlisting}
+volatile sig_atomic_t counter = 0;
+
+void handler(int sig) {
+    counter++;
+}
+
+int main() {
+    Signal(SIGUSR1, handler);
+    /* ... main loop that checks counter ... */
+    while (counter < 10) {
+        printf("counter = %d\n", counter);
+        sleep(1);
+    }
+    return 0;
+}
+\end{lstlisting}
+
+\subsection*{Corrected Shell Code}
+
+\textbf{Shell Code D} (Race-Free Shell)
+\begin{lstlisting}
+int main(int argc, char **argv) {
+    int pid;
+    sigset_t mask_all, mask_one, prev_one;
+    Sigfillset(&mask_all);
+    Sigemptyset(&mask_one);
+    Sigaddset(&mask_one, SIGCHLD);
+    Signal(SIGCHLD, handler);
+    initjobs();
+    while (1) {
+        Sigprocmask(SIG_BLOCK, &mask_one, &prev_one); /* Block SIGCHLD */
+        if ((pid = Fork()) == 0) { /* Child process */
+            Sigprocmask(SIG_SETMASK, &prev_one, NULL); /* Unblock */
+            Execve("/bin/date", argv, NULL);
+        }
+        Sigprocmask(SIG_BLOCK, &mask_all, NULL); /* Parent */
+        addjob(pid);
+        Sigprocmask(SIG_SETMASK, &prev_one, NULL); /* Unblock */
+    }
+    exit(0);
+}
+\end{lstlisting}
+
+\subsection*{Nonlocal Jump Snippets}
+
+\textbf{Jump Code E} (The ``Cute Program'')
+\begin{lstlisting}
+sigjmp_buf buf;
+void handler(int sig) {
+    siglongjmp(buf, 1);
+}
+int main() {
+    if (!sigsetjmp(buf, 1)) {
+        Signal(SIGINT, handler);
+        Sio_puts("starting\n");
+    } else {
+        Sio_puts("restarting\n");
+    }
+    while (1) {
+        Sleep(1);
+        Sio_puts("processing...\n");
+    }
+    exit(0); /* Control never reaches here */
+}
+\end{lstlisting}
+
+\newpage
+\subsection*{Buggy Handler Gallery}
+\textit{Each handler below contains exactly one critical flaw. All other aspects are correct.}
+
+\textbf{buggy\_handler\_1} (SIGCHLD handler)
+\begin{lstlisting}
+void buggy_handler_1(int sig) {
+    int olderrno = errno;
+    int status;
+    /* Reap children */
+    while (wait(&status) > 0)
+        reaped_count++;
+    Sio_puts("Reaped children\n");
+    errno = olderrno;
+}
+\end{lstlisting}
+
+\textbf{buggy\_handler\_2} (SIGUSR1 handler)
+\begin{lstlisting}
+void buggy_handler_2(int sig) {
+    int olderrno = errno;
+    char *msg = (char *)malloc(64);
+    sprintf(msg, "Received signal %d\n", sig);
+    write(STDOUT_FILENO, msg, strlen(msg));
+    free(msg);
+    errno = olderrno;
+}
+\end{lstlisting}
+
+\textbf{buggy\_handler\_3} (SIGINT handler)
+\begin{lstlisting}
+volatile sig_atomic_t error_flag = 0;
+void buggy_handler_3(int sig) {
+    Sio_puts("Fatal error, shutting down\n");
+    error_flag = 1;
+    exit(1);  /* Clean shutdown */
+}
+\end{lstlisting}
+
+\textbf{buggy\_handler\_4} (SIGCHLD handler)
+\begin{lstlisting}
+void buggy_handler_4(int sig) {
+    pid_t pid;
+    while ((pid = waitpid(-1, NULL, WNOHANG)) > 0) {
+        Sio_puts("Reaped child ");
+        Sio_putl((long)pid);
+        Sio_puts("\n");
+    }
+}
+\end{lstlisting}
+
+\textbf{buggy\_handler\_5} (SIGCHLD handler)
+\begin{lstlisting}
+volatile sig_atomic_t count = 0;
+void buggy_handler_5(int sig) {
+    int olderrno = errno;
+    pid_t pid;
+    if ((pid = waitpid(-1, NULL, WNOHANG)) > 0)
+        count++;
+    errno = olderrno;
+}
+\end{lstlisting}
+
+\textbf{buggy\_handler\_6} (SIGUSR1 handler)
+\begin{lstlisting}
+int shared_data[1024];
+void buggy_handler_6(int sig) {
+    int olderrno = errno;
+    pid_t pid;
+    while ((pid = waitpid(-1, NULL, WNOHANG)) > 0) {
+        shared_data[pid % 1024] = 1;
+    }
+    if (errno != ECHILD)
+        Sio_error("waitpid error");
+    errno = olderrno;
+}
+\end{lstlisting}
+
+\subsection*{Additional Process Snippets}
+
+\textbf{Process Code D}
+\begin{lstlisting}
+int main() {
+    int status;
+    pid_t pid;
+    char *argv[] = {"/bin/echo", "hello", NULL};
+    if ((pid = fork()) == 0) {
+        execve("/bin/echo", argv, environ);
+        _exit(EXIT_FAILURE);  /* Only reached if execve fails */
+    }
+    waitpid(pid, &status, 0);
+    if (WIFEXITED(status))
+        printf("Child exited with status %d\n",
+               WEXITSTATUS(status));
+    else
+        printf("Child terminated by signal\n");
+    return 0;
+}
+\end{lstlisting}
+
+\textbf{Process Code E}
+\begin{lstlisting}
+int main() {
+    if (fork() == 0) {
+        printf("x");
+        exit(0);
+    }
+    printf("y");
+    wait(NULL);
+    printf("z");
+    printf("\n");
+    return 0;
+}
+\end{lstlisting}
+
+\newpage
+\section*{Answer Key \& Explanations}
+\begin{itemize}
+    \item \textbf{1. D} - In the process graph, \texttt{printf("D")} has three incoming edges (\texttt{C1}, \texttt{C2}, and \texttt{wait}). Thus, \texttt{D} \textbf{must} occur after both \texttt{C}s and the parent's wait finishes. D is the only valid topological sort provided.
+    \item \textbf{2. B} - \texttt{printf} is not async-signal-safe. If the main program is interrupted while holding the \texttt{stdout} lock, and the handler calls \texttt{printf}, it will deadlock.
+    \item \textbf{3. B} - Due to \texttt{stdout} buffering (no newline is printed), the original 'Z' remains in the buffer and is duplicated across branches. The total number of 'Z' characters flushed at the end is $2 + 2 + 2 + 1 = 7$.
+    \item \textbf{4. B} - Signals are not queued. If 5 \texttt{SIGCHLD} signals are sent while blocked, only one bit is set in the pending vector. Upon unblocking, the handler runs once.
+    \item \textbf{5. B} - \texttt{handler\_sigma} calls \texttt{waitpid}, which can modify \texttt{errno}. It fails Guideline G2 (save/restore \texttt{errno}).
+    \item \textbf{6. B} - Classic shell race: If the child terminates and the handler runs \texttt{deletejob} before the parent reaches \texttt{addjob}, the job list becomes inconsistent.
+    \item \textbf{7. D} - \texttt{setjmp} returns 0 $\to$ \texttt{val} = 10. \texttt{foo(1)} makes \texttt{val} = 11. \texttt{longjmp(..., 2)} returns to \texttt{setjmp} which now returns 2. \texttt{val += 2} results in $11+2=13$.
+    \item \textbf{8. B} - The race condition: if the signal arrives after the \texttt{while} check but before the \texttt{pause()} call, the process sleeps until a \textit{second} signal arrives.
+    \item \textbf{9. C} - Using a negative PID in \texttt{kill()} sends the signal to every process in the process group denoted by the absolute value of the PID.
+    \item \textbf{10. C} - This is the standard kernel mechanism for signal delivery: finding the lowest-numbered pending, non-blocked signal.
+    \item \textbf{11. C} - Divide-by-zero is a synchronous exception caused by the currently executing instruction. It is classified as a \textit{fault} because the handler could theoretically re-execute the instruction or abort. It is not a trap (traps are intentional, e.g., system calls), not an abort (aborts are unrecoverable hardware errors like parity errors), and not asynchronous (it is caused directly by the instruction stream).
+    \item \textbf{12. B} - When \texttt{C} calls \texttt{exit(0)}, it becomes a zombie (terminated but not yet reaped). \texttt{P} never reaps it, so \texttt{C} remains a zombie. When \texttt{P} itself terminates, \texttt{C} is orphaned and adopted by \texttt{init} (PID 1), which reaps it. The key ordering is: \texttt{C} becomes a zombie first (on exit), then an orphan (when \texttt{P} dies), then is reaped by \texttt{init}. Option D reverses the order incorrectly.
+    \item \textbf{13. B} - When a child is stopped (not terminated), \texttt{WIFSTOPPED(status)} returns true and \texttt{WSTOPSIG(status)} gives the signal. Conceptually and according to POSIX, calling \texttt{WEXITSTATUS} when \texttt{WIFEXITED} is false is incorrect logic. However, on Linux, \texttt{WEXITSTATUS} and \texttt{WSTOPSIG} often evaluate to the exact same bitwise macro, so in practice it may return the signal number (though doing so is bad practice).
+    \item \textbf{14. B} - \texttt{execve} overwrites the process's code, data, heap, and stack with the new program, but retains the PID, open file descriptors, and signal context. It does not create a new process (that's \texttt{fork}). It is called once and never returns on success (no return value 0). Option A is wrong because the PID never changes.
+    \item \textbf{15. D} - $p = 0.6$, $n = 4$. CPU utilization $= 1 - (0.6)^4 = 1 - 0.1296 \approx 87\%$. Calculation: $0.6^2 = 0.36$, $0.36^2 = 0.1296$, $1 - 0.1296 = 0.8704 \approx 87\%$.
+    \item \textbf{16. C} - When a running process is preempted by the scheduler, it moves to the Ready (Runnable) state, not Blocked. Blocked/Stopped means it is waiting for an external event (e.g., I/O, signal). The process is still able to run; it is simply waiting for its next time slice.
+    \item \textbf{17. C} - \texttt{SIG\_IGN} is a special constant (not a function name) that tells the kernel to ignore signals of the specified type. After this call, \texttt{SIGINT} signals (including Ctrl-C) will be silently discarded. \texttt{SIG\_DFL} would restore the default action. Note: \texttt{SIGKILL} and \texttt{SIGSTOP} cannot be ignored, but \texttt{SIGINT} can.
+    \item \textbf{18. B} - With \texttt{-O2}, the compiler may optimize the \texttt{while(!done)} loop by loading \texttt{done} into a register once and never re-reading from memory, since it sees no modification in the loop body. The \texttt{volatile} qualifier forces every access to go through memory. \texttt{sig\_atomic\_t} ensures the read/write is atomic. Together, \texttt{volatile sig\_atomic\_t} satisfies Guidelines G4 and G5.
+    \item \textbf{19. B} - The \texttt{signal()} function has portability issues: on some older systems, the handler is reset to \texttt{SIG\_DFL} after catching one signal (``one-shot'' behavior), and slow system calls interrupted by signals may fail with \texttt{errno == EINTR}. The \texttt{sigaction}-based wrapper uses \texttt{SA\_RESTART} to automatically restart interrupted syscalls and does not reset the handler. Neither \texttt{signal} nor \texttt{sigaction} can override \texttt{SIGKILL}/\texttt{SIGSTOP}.
+    \item \textbf{20. B} - The race in Shell Code B is that the child may terminate (and trigger \texttt{deletejob}) before the parent calls \texttt{addjob}. The fix in Shell Code D blocks \texttt{SIGCHLD} before \texttt{fork()} so the handler cannot run until after \texttt{addjob} completes. The child unblocks \texttt{SIGCHLD} immediately because (1) it doesn't need the protection, and (2) the blocked mask would be inherited across \texttt{execve}, potentially causing the new program to miss signals.
+    \item \textbf{21. C} - During signal handler execution, the signal type being handled is implicitly blocked. If the handler calls \texttt{longjmp}, it never returns normally, so the signal is never unblocked. \texttt{sigsetjmp} (with savesigs=1) saves the current signal mask, and \texttt{siglongjmp} restores it, properly unblocking the signal. Without this, the signal remains permanently blocked after the jump.
+    \item \textbf{22. B} - The kernel implicitly blocks signals of the type currently being handled. When the second \texttt{SIGUSR1} arrives, it is marked as pending (one bit set). The third \texttt{SIGUSR1} arrives but the pending bit is already set, so it is discarded. When the first handler invocation returns, the pending signal is delivered, causing a second invocation. Total: 2.
+    \item \textbf{23. C} - \texttt{SIGKILL} (signal 9) and \texttt{SIGSTOP} are the two signals that cannot be caught, blocked, or ignored. Any attempt to install a handler for them via \texttt{signal()} or \texttt{sigaction()} fails, returning \texttt{SIG\_ERR}. This is a fundamental OS safety mechanism to ensure processes can always be terminated/stopped.
+    \item \textbf{24. B} - Because there is only one \texttt{fork()}, exactly 2 processes are created. The \texttt{printf("hello ")} has no newline, so it remains in the buffer. Upon \texttt{fork()}, this buffer is duplicated into the child. Both processes then execute \texttt{printf("world\textbackslash n")}, appending to their respective buffers, and flush exactly one line each: ``hello world\textbackslash n''. Thus, 2 lines are printed in both the terminal (line-buffered) and file-redirected (fully buffered) cases.
+    \item \textbf{25. C} - Signals are not queued. If 10 \texttt{SIGUSR1} signals are sent rapidly, many will arrive while the handler is already executing (and \texttt{SIGUSR1} is implicitly blocked). At most one can be pending at any time. The handler will execute at least once (for the first signal) and possibly more times depending on timing, but cannot execute all 10 times. The final value of \texttt{counter} will be between 1 and 10.
+    \item \textbf{26. C} - \texttt{WNOHANG} makes \texttt{waitpid} return immediately instead of blocking. If no child has terminated, it returns 0 (not $-1$). The return value $-1$ with \texttt{ECHILD} would indicate no children exist at all. Without \texttt{WNOHANG}, the call would block (option D), but that is not what happens here.
+    \item \textbf{27. C} - System calls in x86-64 use the \texttt{syscall} instruction, which triggers a synchronous trap exception. The CPU uses the exception table (also called the IDT) to find the kernel's system call handler, switches to kernel mode (ring 0), and transfers control. This is the standard trap mechanism described in the lectures.
+    \item \textbf{28. B} - Signal handlers can be interrupted by \emph{different} signal types. Only the signal type currently being handled is implicitly blocked. Since \texttt{SIGINT} is a different type than \texttt{SIGCHLD}, the \texttt{SIGCHLD} handler is interrupted, the \texttt{SIGINT} handler runs to completion, and then control returns to the interrupted point in the \texttt{SIGCHLD} handler.
+    \item \textbf{29. C} - \texttt{wait()} reaps whichever child terminates first. Since all children call \texttt{exit()} nearly simultaneously, the order depends on the kernel scheduler. There is no guarantee of fork-order or PID-order reaping. To reap in a specific order, use \texttt{waitpid()} with a specific PID.
+    \item \textbf{30. B} - On each Ctrl-C: (1) The \texttt{SIGINT} handler calls \texttt{siglongjmp}, jumping back to \texttt{sigsetjmp}. (2) \texttt{sigsetjmp} now returns 1 (nonzero), so the \texttt{else} branch prints ``restarting''. (3) The program falls through to the \texttt{while(1)} loop and resumes ``processing...''. This repeats for each Ctrl-C. The program never terminates because \texttt{siglongjmp} always returns to the loop.
+    \item \textbf{31. A} - Calling \texttt{wait(\&status)} inside a loop is a catastrophic flaw. If there are other running children that have not terminated yet, \texttt{wait()} will block indefinitely inside the handler, effectively hanging the main program. A \texttt{SIGCHLD} handler must use \texttt{waitpid(-1, NULL, WNOHANG)} to reap only the available zombies without blocking.
+    \item \textbf{32. A} - The handler calls \texttt{malloc} (and \texttt{free}), which are not async-signal-safe. The heap data structures may be in an inconsistent state if the main process was interrupted during a \texttt{malloc} or \texttt{free} call, leading to corruption or deadlock.
+    \item \textbf{33. B} - The handler calls \texttt{exit()}, which is not async-signal-safe. \texttt{exit()} flushes standard I/O buffers and calls \texttt{atexit} cleanup routines, which may use locks and cause deadlocks. Handlers must use \texttt{\_exit()} to terminate immediately and safely.
+    \item \textbf{34. B} - The handler calls \texttt{waitpid}, which can modify the global \texttt{errno} variable. If the main program was interrupted between setting and checking \texttt{errno}, its value will be silently corrupted. The handler must save and restore \texttt{errno}.
+    \item \textbf{35. C} - Signals are not queued. If multiple \texttt{SIGCHLD} signals arrive while the handler is executing (or blocked), the pending bit is only set once. The \texttt{if} statement reaps only one child, leaving the others as permanent zombies. A \texttt{while} loop must be used.
+    \item \textbf{36. B} - The handler modifies a global data structure (\texttt{shared\_data}). If a different signal type arrives and interrupts this handler, and that second handler also accesses \texttt{shared\_data}, it could lead to data corruption. All signals should be temporarily blocked while modifying shared data inside a handler (Guideline G3).
+    \item \textbf{37. B} - If \texttt{execve} is successful, the child process image is replaced by \texttt{/bin/echo}. It runs, prints "hello", and exits normally with a status of 0. The parent's \texttt{waitpid} catches this, \texttt{WIFEXITED} evaluates to true, and it prints "Child exited with status 0".
+    \item \textbf{38. B} - Ctrl-Z sends a \texttt{SIGTSTP} (Terminal Stop) signal to \emph{all} processes in the current foreground process group. The default action for \texttt{SIGTSTP} is to stop (suspend) the processes.
+    \item \textbf{39. D} - Line 1 blocks \texttt{SIGINT} and saves the previously empty mask to \texttt{prev}. Line 2 adds \texttt{SIGCHLD} to the blocked signals. Line 3 uses \texttt{SIG\_SETMASK} to explicitly replace the current mask with \texttt{prev} (which is empty). Thus, no signals are blocked after Line 3.
+    \item \textbf{40. B} - Calling \texttt{exit()} in a forked child that fails to \texttt{execve} can cause unintended side effects, such as flushing the parent's copied standard I/O buffers (resulting in duplicated output) or running the parent's registered \texttt{atexit} handlers. \texttt{\_exit()} terminates the process immediately without these user-space cleanups.
+    \item \textbf{41. E} - Each call to \texttt{fork()} doubles the number of processes. Initially 1 process. First fork $\to$ 2. Second fork $\to$ 4. Third fork $\to$ 8 total processes.
+    \item \textbf{42. B} - The parent prints "y", waits for the child to terminate, and then prints "z". The child prints "x" and exits. There is no synchronization between "x" and "y", so either can print first. However, "z" \emph{must} print after "x" (due to \texttt{wait}) and after "y" (due to sequential execution in the parent). Thus, the only possible orderings are "x y z" and "y x z" (2 distinct orderings).
+\end{itemize}
+
+\end{document}

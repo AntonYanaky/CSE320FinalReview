@@ -1,0 +1,437 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{listings}
+\begin{document}
+\begin{center}
+\Large \textbf{Dynamic Memory \& The Heap}
+\end{center}
+\vspace{0.5cm}
+\begin{enumerate}
+
+% Question 1: External Fragmentation
+\item In the context of dynamic memory allocation, which of the following provides the most accurate technical definition of \textbf{external fragmentation}?
+\begin{enumerate}
+    \item A. Memory wasted within an allocated block because the requested payload is smaller than the minimum block size or alignment requirement.
+    \item B. A condition where the aggregate amount of free memory in the heap is sufficient to satisfy an allocation request, but no single contiguous free block is large enough to fulfill it.
+    \item C. A state where the heap grows beyond the available physical RAM, forcing the operating system to page memory to the disk.
+    \item D. Memory that is allocated by the user but never freed, resulting in a gradual reduction of available heap space over the lifetime of the program.
+    \item E. The overhead consumed by the allocator's metadata, such as headers, footers, and free list pointers, relative to the actual user payloads.
+\end{enumerate}
+
+% Question 2: Boundary Tags
+\item What is the primary architectural purpose of utilizing \textbf{boundary tags} (specifically, footers) in a dynamic memory allocator?
+\begin{enumerate}
+    \item A. To store pointers to the next and previous free blocks, enabling a doubly linked explicit free list.
+    \item B. To detect buffer overflows by checking if a user has written past the end of their allocated payload space.
+    \item C. To allow the allocator to determine the size and allocation status of the physically preceding block in memory, enabling constant-time backward coalescing.
+    \item D. To maintain strict alignment requirements by padding the end of every allocated block.
+    \item E. To provide a checksum of the block's payload for the garbage collector to verify memory integrity during the mark phase.
+\end{enumerate}
+
+% Question 3: Best-Fit Placement
+\item When an allocator needs to find a free block to satisfy a memory request, which statement correctly defines the \textbf{Best-Fit} placement policy?
+\begin{enumerate}
+    \item A. The allocator searches the free list from the beginning and chooses the first block it encounters that is large enough to satisfy the request.
+    \item B. The allocator searches the free list starting from where the last search left off, choosing the next available block that is large enough.
+    \item C. The allocator creates a new block exactly matching the requested size by immediately extending the heap via a system call, ensuring zero internal fragmentation.
+    \item D. The allocator examines every block in the free list and selects the one whose size is closest to, but not less than, the requested block size.
+    \item E. The allocator randomly selects a sufficiently large block from a segregated list to distribute wear across the heap.
+\end{enumerate}
+
+% Question 4: Explicit Free List
+\item Which of the following defines the fundamental structural difference between an \textbf{implicit} free list and an \textbf{explicit} free list?
+\begin{enumerate}
+    \item A. An implicit list connects all blocks (both allocated and free) sequentially by block size, whereas an explicit list connects only free blocks using dedicated pointers stored within the free blocks themselves.
+    \item B. An implicit list uses bitwise flags to denote allocation status, whereas an explicit list uses separate dedicated boolean variables allocated outside the heap.
+    \item C. An implicit list requires the user to manually trigger garbage collection, whereas an explicit list automatically reclaims memory.
+    \item D. An implicit list supports splitting and coalescing, whereas an explicit list allocates memory in fixed-size chunks that cannot be merged.
+    \item E. An implicit list stores all metadata in a separate table managed by the OS, whereas an explicit list stores metadata directly alongside the user payload.
+\end{enumerate}
+
+% Question 5: Alignment
+\item What is the technical definition of \textbf{payload alignment} in the context of a general-purpose memory allocator?
+\begin{enumerate}
+    \item A. The practice of ensuring that the total size of the heap is a multiple of the operating system's page size.
+    \item B. The requirement that the starting virtual memory address of any returned payload must be a multiple of a specific power of two (e.g., 8 or 16) to satisfy CPU memory access constraints.
+    \item C. The process of arranging consecutive memory allocations such that they are physically adjacent without any gaps, maximizing spatial locality.
+    \item D. The rule that headers and footers must be completely identical in size and content.
+    \item E. The guarantee that memory allocated for specific structs matches the padding constraints defined by the C compiler.
+\end{enumerate}
+
+% Question 6: Root Nodes in GC
+\item In a trace-based garbage collector (such as a Mark and Sweep collector), what constitutes the \textbf{root set}?
+\begin{enumerate}
+    \item A. The initial block of memory allocated when the heap is first initialized by the runtime environment.
+    \item B. The metadata structures internal to the memory allocator, such as the heads of segregated free lists.
+    \item C. Memory locations outside the heap that contain pointers to the heap, specifically CPU registers, local variables on the stack, and global variables in the data segments.
+    \item D. All dynamically allocated blocks that currently have their allocated bit set to 1.
+    \item E. The bottommost addresses of the virtual address space reserved exclusively for the operating system kernel.
+\end{enumerate}
+
+% Question 7: Program Break
+\item In Unix-like operating systems, how is the \textbf{program break} defined in relation to dynamic memory?
+\begin{enumerate}
+    \item A. A designated safety margin between the stack and the heap that prevents them from colliding and corrupting data.
+    \item B. The hardware interrupt generated when a process attempts to access memory outside of its allocated virtual address space.
+    \item C. The upper boundary of a process's uninitialized data segment, which serves as the top of the heap and can be shifted using system calls to expand or contract available memory.
+    \item D. The physical memory address corresponding to the currently executing instruction in the text segment.
+    \item E. A debugger breakpoint set specifically to monitor calls to memory allocation functions.
+\end{enumerate}
+
+% Question 8: False Fragmentation
+\item What defines the state of \textbf{false fragmentation} within a heap memory allocator?
+\begin{enumerate}
+    \item A. The illusion of fragmentation caused by a debugger misreporting the sizes of allocated blocks due to incorrect alignment calculations.
+    \item B. The condition where multiple adjacent blocks of memory are free, but they have not been merged together, causing the allocator to fail a request that could otherwise fit in their combined space.
+    \item C. A scenario where the allocator incorrectly marks an allocated block as free, causing subsequent allocations to overwrite active user data.
+    \item D. The presence of internal fragmentation that exactly matches the size of an incoming allocation request.
+    \item E. Fragmentation that occurs exclusively in the virtual address space but is physically contiguous in the hardware RAM.
+\end{enumerate}
+    % Question 9: Memory API
+    \item Which of the following accurately describes the behavior of \texttt{calloc}?
+    \begin{enumerate}
+        \item A. It is identical to \texttt{malloc} except it takes a single argument for total size.
+        \item B. It attempts to expand an existing allocated block in-place if contiguous free space is available.
+        \item C. It allocates a block of memory and initializes its entire payload to zero.
+        \item D. It forces the operating system to eagerly allocate physical pages instead of relying on page faults.
+        \item E. It is used exclusively by the kernel to grow the heap space via the \texttt{sbrk} system call.
+    \end{enumerate}
+
+    % Question 10: Explicit List Insertion Policies
+    \item When freeing a block in an explicit free list, the allocator must choose an insertion policy. What is the primary trade-off between a \textbf{LIFO (Last-In-First-Out)} policy and an \textbf{Address-ordered} policy?
+    \begin{enumerate}
+        \item A. LIFO is constant-time $O(1)$ but generally results in worse fragmentation; Address-ordered requires a linear $O(N)$ search but typically yields lower fragmentation.
+        \item B. LIFO requires a linear $O(N)$ search but reduces internal fragmentation; Address-ordered is constant-time $O(1)$ but increases external fragmentation.
+        \item C. LIFO prevents the need for boundary tags, whereas Address-ordered strictly requires them for coalescing.
+        \item D. LIFO can only be used with best-fit placement, while Address-ordered forces first-fit placement.
+        \item E. There is no performance difference; LIFO is just historically preferred for its simpler source code.
+    \end{enumerate}
+
+    % Question 11: Segregated Free Lists
+    \item How does a \textbf{Segregated Free List} allocator achieve a high-throughput approximation of the \textbf{Best-Fit} placement policy?
+    \begin{enumerate}
+        \item A. By maintaining a single binary search tree sorted by block size, allowing $O(\log N)$ exact matches.
+        \item B. By separating blocks into different size classes, allowing a fast First-Fit search within an appropriate size class to closely mirror a global Best-Fit search.
+        \item C. By completely eliminating internal fragmentation, ensuring any returned block perfectly matches the requested size.
+        \item D. By sorting all allocated blocks in memory by their access frequency.
+        \item E. By ignoring small allocations and only managing large power-of-two blocks.
+    \end{enumerate}
+
+    % Question 12: Memory Perils - Uninitialized Data
+    \item Consider the following C function intended to compute a matrix-vector product $y = Ax$:
+\begin{lstlisting}[language=C]
+int *matvec(int **A, int *x, int N) { 
+    int *y = malloc(N * sizeof(int)); 
+    for (int i = 0; i < N; i++) 
+        for (int j = 0; j < N; j++) 
+            y[i] += A[i][j] * x[j]; 
+    return y; 
+}
+\end{lstlisting}
+    What is the critical memory bug in this code?
+    \begin{enumerate}
+        \item A. A memory leak, because \texttt{y} is never freed inside the function.
+        \item B. Reading uninitialized memory, because \texttt{malloc} does not initialize the heap block to zero, meaning \texttt{y[i] +=} will accumulate onto garbage values.
+        \item C. A buffer overflow, because the allocation for \texttt{y} should be \texttt{N * sizeof(int *)}.
+        \item D. Dereferencing a bad pointer, because \texttt{A} is a 2D array and cannot be accessed with \texttt{A[i][j]}.
+        \item E. Returning a local variable, because \texttt{y} is stored on the stack and will be destroyed upon return.
+    \end{enumerate}
+
+    % Question 13: Memory Perils - Wrong Allocation Size
+    \item A programmer attempts to dynamically allocate an array of \texttt{N} pointers to \texttt{int}. They write:
+\begin{lstlisting}[language=C]
+int **p = malloc(N * sizeof(int));
+\end{lstlisting}
+    Why is this an overwriting memory vulnerability on a modern 64-bit system?
+    \begin{enumerate}
+        \item A. \texttt{sizeof(int)} is 4 bytes, but pointers are 8 bytes. The allocator provides $4N$ bytes instead of $8N$ bytes, causing subsequent pointer assignments to write past the end of the block.
+        \item B. \texttt{malloc} returns a \texttt{void *}, which cannot be safely cast to \texttt{int **}.
+        \item C. The allocator pads the request to a multiple of 16 bytes, destroying the alignment of the pointers.
+        \item D. The code allocates \texttt{N} integers instead of \texttt{N} pointers, which causes the MMU to throw a segmentation fault.
+        \item E. There is no vulnerability; on a 64-bit system, \texttt{sizeof(int)} and pointer sizes are exactly the same.
+    \end{enumerate}
+
+    % Question 14: C Pointer Declarations
+    \item How does the C compiler interpret the following declaration? \texttt{int (*g)()}
+    \begin{enumerate}
+        \item A. \texttt{g} is a function returning a pointer to an \texttt{int}.
+        \item B. \texttt{g} is a pointer to a function returning an \texttt{int}.
+        \item C. \texttt{g} is a pointer to an array of \texttt{int}.
+        \item D. \texttt{g} is an array of pointers to functions.
+        \item E. \texttt{g} is an integer cast to a function pointer.
+    \end{enumerate}
+
+    % Question 15: Conservative Garbage Collection in C
+    \item Why are garbage collectors for C/C++ typically described as \textbf{conservative}?
+    \begin{enumerate}
+        \item A. They only run when the system is dangerously low on memory, conserving CPU cycles.
+        \item B. They cannot move allocated blocks in memory (compaction) because C pointers are explicit memory addresses.
+        \item C. They cannot definitively distinguish between an integer value and a pointer value in memory. If a data value happens to look like a valid heap address, the GC conservatively assumes it is a pointer and will not free the block.
+        \item D. They only scan the stack and registers (the root set) but do not recursively trace pointers stored inside heap blocks.
+        \item E. They require the programmer to manually invoke them using a specific library call.
+    \end{enumerate}
+
+    % Question 16: Precedence Pitfalls
+    \item Consider the following snippet from a heap manipulation function:
+\begin{lstlisting}[language=C]
+int *BinheapDelete(int **binheap, int *size) { 
+    /* ... */
+    *size--; 
+    /* ... */
+}
+\end{lstlisting}
+    What is the bug associated with the \texttt{*size--;} statement?
+    \begin{enumerate}
+        \item A. It decrements the value pointed to by \texttt{size}, but since the result is not assigned, it has no effect.
+        \item B. Because postfix \texttt{--} has higher precedence than dereference \texttt{*}, it decrements the pointer \texttt{size} rather than decrementing the integer value it points to.
+        \item C. It causes a syntax error because the \texttt{--} operator cannot be applied to pointers.
+        \item D. It attempts to free the memory associated with \texttt{size}, which was not allocated by \texttt{malloc}.
+        \item E. It creates a memory leak by breaking the link to the rest of the binary heap.
+    \end{enumerate}
+
+    % Question 17: Coalescing Policies
+    \item What is the main motivation for using a \textbf{Deferred Coalescing} policy instead of an Immediate Coalescing policy?
+    \begin{enumerate}
+        \item A. To guarantee that external fragmentation remains strictly zero at all times.
+        \item B. To avoid the overhead of repeatedly coalescing and then immediately splitting the same blocks if a program rapidly frees and allocates blocks of similar sizes.
+        \item C. To allow the operating system to reclaim physical pages faster.
+        \item D. To make the implementation of an implicit free list identical to an explicit free list.
+        \item E. To ensure that the boundary tags are only updated during the sweep phase of garbage collection.
+    \end{enumerate}
+
+    % Question 18: Debugging Tools
+    \item Which memory debugging tool operates as a binary translator, rewriting the text section of an executable at runtime to check every individual memory reference for out-of-bounds accesses and use-after-free errors?
+    \begin{enumerate}
+        \item A. \texttt{gdb}
+        \item B. \texttt{glibc MALLOC\_CHECK\_}
+        \item C. \texttt{valgrind}
+        \item D. AddressSanitizer (ASan)
+        \item E. \texttt{strace}
+    \end{enumerate}
+
+    % Question 19: Internal vs External Predictability
+    \item According to the principles of dynamic memory allocation, how do internal and external fragmentation differ with respect to predictability?
+    \begin{enumerate}
+        \item A. Internal fragmentation depends only on the pattern of \emph{previous} requests (easy to measure), while external fragmentation depends on the pattern of \emph{future} requests (difficult to measure).
+        \item B. External fragmentation depends only on the pattern of \emph{previous} requests, while internal fragmentation depends on \emph{future} requests.
+        \item C. Both are completely unpredictable and depend entirely on the operating system's virtual memory pager.
+        \item D. Internal fragmentation is unpredictable because it depends on CPU alignment rules, while external fragmentation is a fixed mathematical constant.
+        \item E. Internal fragmentation only happens in segregated lists, while external fragmentation only happens in implicit lists.
+    \end{enumerate}
+
+    % Question 20: Reference Counting
+    \item Which of the following is a fundamental limitation of a \textbf{Reference Counting} garbage collector (compared to a Mark-and-Sweep tracing collector)?
+    \begin{enumerate}
+        \item A. It must pause the entire program (stop-the-world) for a much longer time than Mark-and-Sweep.
+        \item B. It cannot detect or reclaim cyclical data structures (e.g., a doubly linked list or a ring buffer) if the entire cycle becomes disconnected from the root set.
+        \item C. It requires significantly more physical memory than tracing collectors because each block needs a 64-bit boundary tag.
+        \item D. It cannot be used in languages like C++ or Rust.
+        \item E. It relies exclusively on the LIFO insertion policy, which degrades spatial locality.
+    \end{enumerate}
+
+    % Question 21: realloc behavior
+    \item Which of the following most accurately describes the behavior of \texttt{realloc(ptr, size)}?
+    \begin{enumerate}
+        \item A. It always frees the old block and allocates a brand new block of the requested size, copying the old data over.
+        \item B. It attempts to resize the block in-place if possible; otherwise it allocates a new block, copies the old data, frees the old block, and returns a pointer to the new block.
+        \item C. It only shrinks blocks; it cannot grow a block beyond its original allocation.
+        \item D. It modifies the block's header to reflect the new size but never moves the data to a different address.
+        \item E. It is equivalent to calling \texttt{free(ptr)} followed by \texttt{calloc(1, size)}.
+    \end{enumerate}
+
+    % Question 22: sbrk mechanics
+    \item When a memory allocator calls \texttt{sbrk(n)} with a positive value \texttt{n}, what precisely occurs at the operating system level?
+    \begin{enumerate}
+        \item A. The kernel allocates \texttt{n} bytes of physical RAM and immediately maps them into the process's address space.
+        \item B. The kernel increments the program break by \texttt{n} bytes, extending the virtual address space of the heap, and returns the old value of the program break.
+        \item C. The kernel creates a new page table entry for the heap and flushes the TLB.
+        \item D. The kernel moves the stack pointer down by \texttt{n} bytes to make room for the heap.
+        \item E. The kernel directly writes zeroed pages into the heap, identical to an anonymous \texttt{mmap} call.
+    \end{enumerate}
+
+    % Question 23: Minimum block size (implicit list)
+    \item An implicit free list allocator uses 4-byte headers, 4-byte footers, and enforces 8-byte payload alignment. What is the \textbf{minimum block size} (in bytes) for this allocator?
+    \begin{enumerate}
+        \item A. 8
+        \item B. 12
+        \item C. 16
+        \item D. 24
+        \item E. 32
+    \end{enumerate}
+
+    % Question 24: Header encoding (bit packing)
+    \item In a typical implicit free list allocator, the block header stores both the block size and the allocation status in a single 4-byte word. How is this achieved without wasting space?
+    \begin{enumerate}
+        \item A. The size is stored in the upper 16 bits and the allocation bit in the lower 16 bits.
+        \item B. Because blocks are aligned to a power of two (e.g., 8 bytes), the lowest 3 bits of the size field are always zero and can be repurposed to encode allocation status and other flags.
+        \item C. The allocation bit is stored in a separate byte immediately following the header.
+        \item D. The size field uses only 24 bits, leaving 8 bits for flags, permissions, and a checksum.
+        \item E. The header is XOR-encrypted, and the allocation bit is extracted by decrypting it with a secret key.
+    \end{enumerate}
+
+    % Question 25: Splitting policy
+    \item When an allocator finds a free block that is significantly larger than the requested allocation, it may \textbf{split} the block. What is the primary condition that determines whether a split should occur?
+    \begin{enumerate}
+        \item A. A split occurs only if the free block is at least twice the requested size.
+        \item B. A split occurs if the remainder after allocation is large enough to form a valid free block (i.e., it meets the minimum block size requirement).
+        \item C. A split occurs only when using the Best-Fit placement policy; First-Fit never splits.
+        \item D. A split always occurs regardless of the remainder size, because any leftover bytes can be added to the next block.
+        \item E. A split occurs only if the allocator is using an explicit free list; implicit lists do not support splitting.
+    \end{enumerate}
+
+    % Question 26: Next-Fit placement
+    \item Which of the following correctly describes the \textbf{Next-Fit} placement policy and its primary trade-off compared to First-Fit?
+    \begin{enumerate}
+        \item A. Next-Fit searches the free list from the very beginning on every allocation, identical to First-Fit but with a different tie-breaking rule.
+        \item B. Next-Fit resumes searching from where the previous search left off, avoiding repeated scanning of the same blocks. This can be faster than First-Fit but may lead to worse fragmentation at the end of the heap.
+        \item C. Next-Fit always picks the block immediately after the most recently freed block, regardless of size.
+        \item D. Next-Fit is identical to Best-Fit but terminates early once a ``good enough'' block is found.
+        \item E. Next-Fit maintains a sorted list of free blocks by size, picking the next largest block each time.
+    \end{enumerate}
+
+    % Question 27: Throughput vs Utilization
+    \item In the context of dynamic memory allocator design, the two primary performance goals are \textbf{throughput} and \textbf{memory utilization}. Which of the following best describes the fundamental tension between these two goals?
+    \begin{enumerate}
+        \item A. There is no tension; a well-designed allocator can always maximize both simultaneously.
+        \item B. Maximizing throughput (e.g., using a simple First-Fit on an implicit list) tends to increase fragmentation and reduce utilization, while maximizing utilization (e.g., using Best-Fit with aggressive coalescing) requires more computation and reduces throughput.
+        \item C. Throughput depends entirely on the CPU clock speed, while utilization depends on the total amount of physical RAM.
+        \item D. Utilization can only be improved by increasing the heap size via \texttt{sbrk}, which has no effect on throughput.
+        \item E. Throughput measures the number of page faults per second, while utilization measures the ratio of cache hits to misses.
+    \end{enumerate}
+
+    % Question 28: Use-after-free
+    \item A programmer calls \texttt{free(p)} and then later reads the value \texttt{*p}. Which of the following best characterizes this error?
+    \begin{enumerate}
+        \item A. This is a double-free error; the allocator will corrupt its internal data structures.
+        \item B. This is a use-after-free (dangling pointer) error. The read may return stale data, allocator metadata, or data from a completely different allocation that reused the same memory, and the behavior is undefined.
+        \item C. This is safe as long as no other \texttt{malloc} call has been made since the \texttt{free}.
+        \item D. This always causes an immediate segmentation fault because \texttt{free} unmaps the virtual page.
+        \item E. This is a memory leak because the pointer \texttt{p} still exists on the stack.
+    \end{enumerate}
+
+    % Question 29: Double free
+    \item A programmer accidentally calls \texttt{free(p)} twice on the same pointer without an intervening \texttt{malloc}. Why is this particularly dangerous?
+    \begin{enumerate}
+        \item A. It causes an immediate segmentation fault on all platforms.
+        \item B. It has no effect; the second \texttt{free} is silently ignored by the allocator.
+        \item C. It corrupts the allocator's free list metadata, potentially causing future \texttt{malloc} calls to return overlapping blocks or crash the program.
+        \item D. It only leaks memory but does not corrupt any data structures.
+        \item E. It triggers the garbage collector to perform an emergency sweep of the entire heap.
+    \end{enumerate}
+
+    % Question 30: free(NULL)
+    \item What happens when a C program executes \texttt{free(NULL)}?
+    \begin{enumerate}
+        \item A. It causes a segmentation fault because \texttt{NULL} is not a valid heap address.
+        \item B. It corrupts the allocator's free list by inserting a zero-address block.
+        \item C. It is defined by the C standard to be a no-op; the call simply does nothing and returns safely.
+        \item D. It deallocates the first block on the heap.
+        \item E. The behavior is undefined and varies across compilers.
+    \end{enumerate}
+
+    % Question 31: Prologue and Epilogue blocks
+    \item In a typical implicit free list allocator, the heap begins with a \textbf{prologue block} and ends with an \textbf{epilogue block}. What is the primary purpose of these sentinel structures?
+    \begin{enumerate}
+        \item A. They store the total number of allocated and free blocks for the allocator's bookkeeping.
+        \item B. They serve as boundary sentinels that eliminate edge cases during coalescing. The prologue prevents backward coalescing past the heap start, and the epilogue (a zero-size allocated block) provides a clean termination condition during block traversal.
+        \item C. They contain pointers to the head and tail of the explicit free list.
+        \item D. They store the alignment requirement and page size for the current system architecture.
+        \item E. They are encrypted headers used to detect heap corruption by an attacker.
+    \end{enumerate}
+
+
+    % Question 32: Footer optimization
+    \item A common optimization eliminates footers from \textbf{allocated} blocks while retaining them only in \textbf{free} blocks. How does the allocator still perform backward coalescing when a block is freed?
+    \begin{enumerate}
+        \item A. It cannot; this optimization completely disables backward coalescing.
+        \item B. The allocator stores a ``previous block allocated'' bit in the current block's header. If the previous block is free, its footer is present and can be read; if it is allocated, no backward coalescing is needed.
+        \item C. The allocator maintains a separate hash table mapping each block address to its predecessor.
+        \item D. The allocator always walks from the prologue block to find the previous block, resulting in $O(N)$ coalescing.
+        \item E. Footers are replaced with a global linked list of all allocated blocks, sorted by address.
+    \end{enumerate}
+
+    % Question 33: Memory leak definition
+    \item Which of the following provides the most precise definition of a \textbf{memory leak} in a C program?
+    \begin{enumerate}
+        \item A. Any call to \texttt{malloc} that is not immediately followed by a corresponding \texttt{free} within the same function scope.
+        \item B. A situation where the program loses all references (pointers) to a previously allocated heap block, making it impossible to ever free that block, even though it remains marked as allocated.
+        \item C. A situation where \texttt{free} is called on a stack variable, causing the allocator to corrupt its metadata.
+        \item D. The condition where the heap grows beyond the physical RAM and begins using swap space on disk.
+        \item E. Any allocated block that is not freed before \texttt{main()} returns, regardless of whether the program still holds a pointer to it.
+    \end{enumerate}
+
+    % Question 34: Mark-and-Sweep phases
+    \item In a \textbf{Mark-and-Sweep} garbage collector, what precisely occurs during each of the two phases?
+    \begin{enumerate}
+        \item A. \textbf{Mark:} The collector scans the heap linearly and marks all allocated blocks. \textbf{Sweep:} It frees any block that was not recently accessed.
+        \item B. \textbf{Mark:} The collector starts from the root set and recursively follows all reachable pointers, setting a ``mark bit'' on every heap block it can reach. \textbf{Sweep:} It scans the entire heap and frees every block whose mark bit is \emph{not} set (unreachable blocks).
+        \item C. \textbf{Mark:} The collector increments the reference count of each block. \textbf{Sweep:} It frees blocks whose reference count drops to zero.
+        \item D. \textbf{Mark:} The collector compacts live blocks to one end of the heap. \textbf{Sweep:} It reclaims the remaining contiguous free space.
+        \item E. \textbf{Mark:} The collector saves the current stack state. \textbf{Sweep:} It performs a \texttt{longjmp} to restart the program from the last checkpoint.
+    \end{enumerate}
+
+\end{enumerate}
+
+\newpage
+\section*{Answer Key \& Explanations}
+\begin{itemize}
+\item \textbf{1. B} - External fragmentation occurs when the total available free memory is large enough to satisfy a request, but it is distributed into smaller, non-contiguous blocks. Option A describes internal fragmentation. Option D describes a memory leak. Option E describes metadata overhead.
+
+\item \textbf{2. C} - Boundary tags (footers) are exact copies of a block's header placed at the end of the block. Because the footer of the previous physical block sits immediately before the header of the current block, the allocator can read it to determine the previous block's status and size, allowing constant-time ($O(1)$) backward coalescing.
+
+\item \textbf{3. D} - The Best-Fit policy searches the entire free list to find the free block that is the tightest fit for the requested size (the smallest block that is still $\ge$ the requested size). Option A is First-Fit. Option B is Next-Fit. 
+
+\item \textbf{4. A} - An implicit free list traverses memory by sequentially reading block sizes to jump from one block to the physically adjacent next block, regardless of allocation status. An explicit free list embeds actual pointers (next and prev) inside the payloads of free blocks to construct a linked list specifically for free blocks, decoupling physical memory ordering from list ordering.
+
+\item \textbf{5. B} - Payload alignment means an allocator must return a pointer whose address is a multiple of a predefined constant (usually 8 or 16 bytes on modern architectures). This satisfies hardware requirements for efficient bus transfers and prevents alignment faults when the CPU fetches multi-byte data types.
+
+\item \textbf{6. C} - The root set is the set of starting points for a garbage collector's reachability traversal. These are pointers that exist independent of the heap but point into it, namely general-purpose CPU registers, local pointer variables stored on the stack, and global pointer variables in the `.data` or `.bss` segments.
+
+\item \textbf{7. C} - The program break (often manipulated by the `sbrk` or `brk` system calls) is the top of the heap. Expanding the heap involves moving the program break to a higher virtual address, thus providing the allocator with newly available memory from the operating system.
+
+\item \textbf{8. B} - False fragmentation occurs when there is enough contiguous free memory to satisfy a request, but it is artificially divided into smaller, separate free blocks because the allocator has not yet coalesced them. Immediate or deferred coalescing strategies are used to resolve false fragmentation.
+\item \textbf{9. C} - \texttt{calloc} is a variant of \texttt{malloc} that initializes the allocated block to zero. This is critically important for preventing uninitialized memory reads.
+\item \textbf{10. A} - A LIFO insertion policy simply inserts at the head of the free list ($O(1)$) but typically results in worse fragmentation because it ignores address ordering. Address-ordered insertion keeps the free list sorted by memory address, which requires searching the list ($O(N)$) but typically results in lower fragmentation.
+\item \textbf{11. B} - A segregated free list maintains separate free lists for different block size classes. Searching the appropriate size class using a fast First-Fit policy closely approximates the behavior of a global Best-Fit search without having to scan the entire heap.
+\item \textbf{12. B} - \texttt{malloc} allocates memory but does not initialize it. The values in \texttt{y} will be leftover garbage from previous heap usage. Doing \texttt{y[i] +=} accumulates the result onto this garbage value. \texttt{calloc} should be used instead.
+\item \textbf{13. A} - On a 64-bit architecture, an \texttt{int} is 4 bytes, but a pointer is 8 bytes. Allocating \texttt{N * sizeof(int)} only reserves half the memory needed for \texttt{N} pointers. Writing to this array will overwrite adjacent heap blocks, corrupting memory or allocator metadata.
+\item \textbf{14. B} - Due to precedence rules, \texttt{(*g)} means \texttt{g} is a pointer. The trailing \texttt{()} means it points to a function, and the leading \texttt{int} means that function returns an \texttt{int}.
+\item \textbf{15. C} - In C, pointers are just memory addresses, which are indistinguishable from normal integers. If a GC scans the stack and sees an integer that happens to match the address of a heap block, it must conservatively assume it is a pointer and cannot free that block, potentially leading to leaks.
+\item \textbf{16. B} - In C, the postfix decrement operator \texttt{--} has higher precedence than the dereference operator \texttt{*}. The expression \texttt{*size--} is evaluated as \texttt{*(size--)}. It dereferences the original pointer \texttt{size}, but decrements the pointer itself rather than the integer value it points to. The correct syntax is \texttt{(*size)--}.
+\item \textbf{17. B} - Immediate coalescing merges blocks as soon as they are freed, but if a program rapidly allocates and frees blocks of similar sizes, the allocator will waste CPU cycles constantly coalescing and then immediately splitting the same blocks. Deferred coalescing delays this to improve throughput.
+\item \textbf{18. C} - \texttt{valgrind} is a binary translation framework that rewrites the executable at runtime to insert checks for every memory reference. It is incredibly powerful for finding out-of-bounds accesses and use-after-free errors, though it significantly slows down execution.
+\item \textbf{19. A} - Internal fragmentation is determined solely by the allocator's policies (e.g., block sizing, alignment padding) and previous requests, making it predictable. External fragmentation depends entirely on whether future requests can fit into the existing scattered free blocks, making it highly dependent on future allocation patterns.
+\item \textbf{20. B} - Reference counting relies on tracking the number of incoming pointers to a block. If a cycle of objects points to each other, their reference counts will never reach zero, even if the entire cycle is completely unreachable from the root set. Mark-and-Sweep handles cycles naturally because it traces reachability from the roots.
+
+\item \textbf{21. B} - \texttt{realloc} first checks if the existing block can be expanded in-place (e.g., if the physically adjacent block is free and large enough). If so, it simply adjusts the header. If not, it allocates a new block of the requested size, copies the old payload data (up to the minimum of old and new sizes), frees the old block, and returns a pointer to the new block. Option A is wrong because it ignores the in-place optimization. Option E is wrong because \texttt{realloc} does not zero-initialize the new memory like \texttt{calloc} does.
+
+\item \textbf{22. B} - \texttt{sbrk(n)} is a thin wrapper around the \texttt{brk} system call. It increases the process's program break (the top of the heap) by \texttt{n} bytes, returning the \emph{old} value of the break (i.e., a pointer to the start of the newly available region). Importantly, the kernel only extends the \emph{virtual} address space; physical pages are typically allocated lazily via demand paging (page faults), not eagerly.
+
+\item \textbf{23. C} - The minimum block must contain: header (4 bytes) + payload (minimum 0, but must be rounded up to alignment) + footer (4 bytes). With 8-byte alignment, the payload area must be at least 8 bytes (even for a zero-size request) to satisfy alignment of the \emph{next} block. Total = 4 (header) + 8 (minimum aligned payload) + 4 (footer) = 16 bytes. Option A (8) forgets the footer. Option B (12) fails the alignment constraint.
+
+\item \textbf{24. B} - Because all block sizes are multiples of the alignment constant (e.g., 8 bytes), the lowest 3 bits of any valid block size are guaranteed to be 0. The allocator exploits this by packing the allocated/free bit into bit 0 of the header word. To extract the size, the allocator masks off the low bits (e.g., \texttt{size = header \& ~0x7}). To check allocation status, it inspects bit 0 (e.g., \texttt{alloc = header \& 0x1}).
+
+\item \textbf{25. B} - Splitting should occur if and only if the leftover portion of the free block after allocation is large enough to constitute a valid independent block (i.e., it meets the minimum block size, which includes space for a header, footer, and minimum aligned payload). If the remainder is too small, the entire block is allocated as-is, producing internal fragmentation. Option A's ``twice the size'' rule is overly restrictive and not the actual condition.
+
+\item \textbf{26. B} - Next-Fit is a variant of First-Fit that remembers where the last successful search ended and starts the next search from that point. This avoids the ``pile-up'' effect of First-Fit, where the beginning of the heap accumulates many small splinters. However, Next-Fit tends to scatter allocations across the entire heap, which can lead to worse overall fragmentation compared to First-Fit.
+
+\item \textbf{27. B} - This is the central design tension in allocator design. A fast allocator (high throughput) typically uses simple data structures and policies (e.g., implicit list with First-Fit), but these tend to produce more fragmentation (lower utilization). A high-utilization allocator (e.g., Best-Fit with exhaustive search, aggressive coalescing, segregated lists) requires more complex data structures and computation, reducing throughput. No single design maximizes both.
+
+\item \textbf{28. B} - After \texttt{free(p)}, the memory pointed to by \texttt{p} is returned to the allocator's free list. The allocator may write its own metadata (e.g., free list pointers) into the former payload area, or a subsequent \texttt{malloc} may reuse the block entirely. Dereferencing \texttt{p} is undefined behavior: it may read stale data, allocator internals, or new user data. Option D is wrong because \texttt{free} does not unmap pages; it only marks the block as free in the allocator's data structures.
+
+\item \textbf{29. C} - A double free corrupts the allocator's internal free list. The block may be inserted into the free list twice, causing a future \texttt{malloc} to return the same block to two different callers. This leads to two allocated regions sharing the same memory, causing silent data corruption, crashes, or security vulnerabilities. Option A is wrong because the crash is not always immediate; the corruption may manifest much later.
+
+\item \textbf{30. C} - The C standard (C99 \S 7.20.3.2, C11 \S 7.22.3.3) explicitly states that if the pointer passed to \texttt{free} is \texttt{NULL}, no action occurs. This is a deliberate design choice that simplifies cleanup code (e.g., freeing a pointer that may or may not have been allocated). Option A is a common misconception.
+
+\item \textbf{31. B} - The prologue is a minimum-size allocated block placed at the very start of the heap. Because it is permanently marked as allocated, the coalescing logic never attempts to merge backward past the start of the heap. The epilogue is a zero-size block with only a header, permanently marked as allocated, placed at the end of the heap. It provides a clean stopping condition for the implicit list traversal loop (\texttt{while (size > 0)}) and prevents forward coalescing past the heap boundary.
+
+
+\item \textbf{32. B} - The optimization encodes the allocation status of the \emph{previous} block in a spare bit of the current block's header (e.g., bit 1). When a block is freed, the allocator checks this bit. If the previous block is allocated, no backward merge is needed and there is no footer to read. If the previous block is free, its footer is guaranteed to be present (since all free blocks retain footers), and the allocator reads it to determine the previous block's size for coalescing. This saves 4 bytes of overhead per allocated block.
+
+\item \textbf{33. B} - A memory leak occurs when no reachable pointer in the program (stack, registers, or global variables) points to an allocated heap block. The block cannot be freed because the program has lost all means to reference it, yet the allocator still considers it allocated. Over time, leaked blocks accumulate and reduce available heap space. Option A is too strict; it is perfectly valid to free memory in a different function. Option E is wrong because some programs intentionally hold allocations until exit.
+
+\item \textbf{34. B} - In the \textbf{Mark} phase, the collector begins at the root set (registers, stack, globals) and performs a depth-first or breadth-first traversal of all pointer chains, setting a mark bit on every reachable heap block. In the \textbf{Sweep} phase, the collector scans the entire heap linearly. Any block whose mark bit is \emph{not} set is unreachable (garbage) and is freed. Blocks that are marked have their mark bits cleared in preparation for the next collection cycle. Option C describes reference counting, not Mark-and-Sweep. Option D describes a compacting collector.
+\end{itemize}
+\end{document}

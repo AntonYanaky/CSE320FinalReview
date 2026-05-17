@@ -1,0 +1,423 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{courier}
+
+\begin{document}
+
+\begin{center}
+    \Large \textbf{Networking \& Parity Checks}
+\end{center}
+\vspace{0.5cm}
+
+\begin{enumerate}
+
+    % Question 1: 2D Even Parity (Single Bit Error)
+    \item Analyze \textbf{Hardware State Table 1}, which represents a block of data transmitted over a noisy channel using 2D \textbf{Even Parity}. A single bit has been flipped during transmission. What was the original, uncorrupted hexadecimal value of the third data byte (Row 3)?
+    \begin{enumerate}
+        \item A. \texttt{0xC6}
+        \item B. \texttt{0xD6}
+        \item C. \texttt{0xE6}
+        \item D. \texttt{0x6C}
+        \item E. The error is uncorrectable
+    \end{enumerate}
+
+    % Question 2: 2D Odd Parity (Multi-Bit Error)
+    \item Analyze \textbf{Hardware State Table 2}, which represents a block of data transmitted using 2D \textbf{Odd Parity}. Based on the parity bits provided, what can the receiver definitively conclude about the transmission?
+    \begin{enumerate}
+        \item A. A single bit error occurred and can be corrected.
+        \item B. Multiple bit errors occurred and cannot be corrected.
+        \item C. No errors occurred during transmission.
+        \item D. The data is valid because all row parity bits are correct.
+        \item E. The parity bits themselves were corrupted, but the data bytes are safe.
+    \end{enumerate}
+
+    % Question 3: Subnetting & Bitwise Math
+    \item A host is configured with the IPv4 address \texttt{10.4.127.16}. What is the smallest subnet mask (represented in dotted decimal notation) required for this host to reach the destination IP address \texttt{10.4.128.16} on the \textit{same} local network?
+    \begin{enumerate}
+        \item A. \texttt{255.255.248.0}
+        \item B. \texttt{255.255.128.0}
+        \item C. \texttt{255.255.0.0}
+        \item D. \texttt{255.254.0.0}
+        \item E. \texttt{255.0.0.0}
+    \end{enumerate}
+
+    % Question 4: TCP Congestion Control
+    \item Two hosts are communicating via TCP. The TCP congestion window size is currently 1000 bytes. The connection uses the Additive-Increase/Multiplicative-Decrease (AIMD) algorithm for congestion control, with an additive increase parameter $a = 200$ bytes and a multiplicative decrease factor $b = 1/2$. The next four round-trips result in the following sequence of events: Success, Success, Packet Lost, Success. What is the congestion window size after these four round-trips?
+    \begin{enumerate}
+        \item A. 900 bytes
+        \item B. 800 bytes
+        \item C. 700 bytes
+        \item D. 1000 bytes
+        \item E. 1100 bytes
+    \end{enumerate}
+
+    % Question 5: Protocol Overhead
+    \item A computer running TCP/IPv4 needs to transfer a file containing 1280 bytes of data. The application layer chunks the file so that each packet carries exactly 160 bytes of payload. Assuming standard IPv4 headers (20 bytes) and standard TCP headers (20 bytes), and ignoring Layer 2 (MAC) framing overhead entirely, what is the protocol overhead stated as a percentage of the \textit{total bytes transmitted}?
+    \begin{enumerate}
+        \item A. 16.6\%
+        \item B. 20.0\%
+        \item C. 25.0\%
+        \item D. 33.3\%
+        \item E. 12.5\%
+    \end{enumerate}
+
+    % Question 6: DNS Hierarchy
+    \item A local DNS resolver needs to find the IP address for \texttt{www.cs.stonybrook.edu}. The resolver's cache is completely empty. Assuming standard iterative DNS resolution, no caching at any intermediate step, and that Stony Brook maintains a dedicated authoritative nameserver for the \texttt{.cs} subdomain, what is the minimum number of distinct DNS nameservers the local resolver must query to obtain the authoritative IP address?
+    \begin{enumerate}
+        \item A. 2
+        \item B. 3
+        \item C. 4
+        \item D. 5
+        \item E. 1
+    \end{enumerate}
+
+    % Question 7: HTTP RTT
+    \item A client wants to download \texttt{index.html} and 4 small images referenced within it from a web server. The client must fully download and parse the HTML file (which takes 0ms) before it discovers the URLs for the 4 images. Assume the Round Trip Time (RTT) is 50ms, server processing time is 0ms, and file transmission time is 0ms. How long does it take to download all 5 files from the start of the initial connection using HTTP 1.0 (no parallel connections) versus HTTP 1.1 (persistent connections with pipelining), respectively?
+    \begin{enumerate}
+        \item A. 500ms, 150ms
+        \item B. 500ms, 250ms
+        \item C. 250ms, 150ms
+        \item D. 1000ms, 300ms
+        \item E. 500ms, 100ms
+    \end{enumerate}
+
+    % Question 8: NAT and Firewalls
+    \item A client on a private network with IP \texttt{192.168.1.50} uses ephemeral port \texttt{40000} to send an HTTP GET request to a public web server at \texttt{93.184.216.34:443}. The client's network uses a NAT Router with the public IP \texttt{203.0.113.5}. The NAT router maps the client's connection to its own port \texttt{50000}. When the web server replies, what are the Source IP/Port and Destination IP/Port in the IP/TCP headers of the return packet \textit{while it is traveling over the public internet} (before it hits the NAT router)?
+    \begin{enumerate}
+        \item A. Src: \texttt{93.184.216.34:443} | Dest: \texttt{203.0.113.5:50000}
+        \item B. Src: \texttt{93.184.216.34:443} | Dest: \texttt{192.168.1.50:40000}
+        \item C. Src: \texttt{203.0.113.5:50000} | Dest: \texttt{93.184.216.34:443}
+        \item D. Src: \texttt{192.168.1.50:40000} | Dest: \texttt{93.184.216.34:443}
+        \item E. Src: \texttt{93.184.216.34:443} | Dest: \texttt{192.168.1.50:50000}
+    \end{enumerate}
+
+    % Question 9: Sockets
+    \item A web server is running on a host with the IP address \texttt{128.2.194.242} and is listening for HTTP traffic on port \texttt{80}. Two different clients simultaneously connect to this server to download a webpage. Client A connects from \texttt{192.168.1.10:50000} and Client B connects from \texttt{192.168.1.10:50001}. How many total listening descriptors (welcoming sockets) and connected descriptors (connection sockets) currently exist on the server to handle this scenario?
+    \begin{enumerate}
+        \item A. 1 Listening Descriptor, 2 Connected Descriptors
+        \item B. 2 Listening Descriptors, 1 Connected Descriptor
+        \item C. 1 Listening Descriptor, 1 Connected Descriptor
+        \item D. 0 Listening Descriptors, 2 Connected Descriptors
+        \item E. 2 Listening Descriptors, 2 Connected Descriptors
+    \end{enumerate}
+
+
+    % Question 10: Client-Server Model
+    \item Which of the following best defines the \textbf{client-server model}?
+    \begin{enumerate}
+        \item A. Two processes on the same machine that share memory via \texttt{mmap}.
+        \item B. A transaction where a client process initiates communication by sending a request to a server process, which interprets the request, manipulates its resources, and sends a response back.
+        \item C. A peer-to-peer architecture where all nodes are equal and there is no distinguished server.
+        \item D. A hardware configuration where one CPU handles I/O while another handles computation.
+        \item E. A model where the server pushes data to clients without the clients requesting it.
+    \end{enumerate}
+
+    % Question 11: IP Address Definition
+    \item What is an \textbf{IP address} in the context of Internet networking?
+    \begin{enumerate}
+        \item A. A unique 48-bit hardware address burned into a network interface card (NIC) at the factory.
+        \item B. A 32-bit (IPv4) or 128-bit (IPv6) unsigned integer that uniquely identifies a host on the network.
+        \item C. A human-readable domain name like \texttt{www.google.com} used to identify web servers.
+        \item D. A 16-bit integer that identifies a specific process or service running on a host.
+        \item E. A sequence of ASCII characters stored in the DNS cache that maps to a MAC address.
+    \end{enumerate}
+
+    % Question 12: Connection Definition
+    \item In TCP networking, what uniquely identifies a \textbf{connection} between two processes?
+    \begin{enumerate}
+        \item A. The server's IP address alone.
+        \item B. The tuple (client IP, client port, server IP, server port)---a socket pair.
+        \item C. The file descriptor returned by \texttt{accept()}.
+        \item D. The process IDs (PIDs) of the client and server.
+        \item E. The DNS hostname of the server.
+    \end{enumerate}
+
+    % Question 13: Socket Interface Lifecycle
+    \item Which of the following correctly describes the \textbf{server-side} sequence of socket interface calls for a typical TCP server?
+    \begin{enumerate}
+        \item A. \texttt{connect} $\to$ \texttt{bind} $\to$ \texttt{listen} $\to$ \texttt{accept}
+        \item B. \texttt{socket} $\to$ \texttt{bind} $\to$ \texttt{listen} $\to$ \texttt{accept}
+        \item C. \texttt{socket} $\to$ \texttt{connect} $\to$ \texttt{accept} $\to$ \texttt{bind}
+        \item D. \texttt{socket} $\to$ \texttt{listen} $\to$ \texttt{bind} $\to$ \texttt{accept}
+        \item E. \texttt{bind} $\to$ \texttt{socket} $\to$ \texttt{accept} $\to$ \texttt{listen}
+    \end{enumerate}
+
+    % Question 14: getaddrinfo
+    \item What is the primary purpose of the \texttt{getaddrinfo()} function?
+    \begin{enumerate}
+        \item A. It opens a TCP connection to a remote server and returns a file descriptor.
+        \item B. It translates a hostname and service name into a linked list of \texttt{addrinfo} structs containing socket addresses, replacing the obsolete \texttt{gethostbyname()} and \texttt{getservbyname()} functions.
+        \item C. It retrieves the MAC address of the local network interface.
+        \item D. It encrypts data before transmission using TLS.
+        \item E. It sends a DNS query and returns a raw IP packet.
+    \end{enumerate}
+
+    % Question 15: Ephemeral vs Well-Known Ports
+    \item What is the distinction between \textbf{well-known ports} and \textbf{ephemeral ports}?
+    \begin{enumerate}
+        \item A. Well-known ports are assigned to specific services by IANA (e.g., port 80 for HTTP, port 443 for HTTPS); ephemeral ports are temporary ports assigned automatically by the kernel to client connections.
+        \item B. Well-known ports are only used by UDP; ephemeral ports are only used by TCP.
+        \item C. Ephemeral ports are permanent and survive reboots; well-known ports are reassigned on each boot.
+        \item D. Well-known ports range from 49152 to 65535; ephemeral ports range from 0 to 1023.
+        \item E. There is no distinction; all port numbers are assigned randomly by the kernel.
+    \end{enumerate}
+
+    % Question 16: Network Byte Order
+    \item Why must multi-byte integers (such as IP addresses and port numbers) be converted to \textbf{network byte order} before transmission?
+    \begin{enumerate}
+        \item A. Network byte order uses little-endian, which is faster for modern CPUs to process.
+        \item B. Different machines may use different byte orderings (big-endian or little-endian). Network byte order (big-endian) provides a universal standard so all hosts interpret multi-byte values identically.
+        \item C. Network byte order encrypts the data during transmission for security.
+        \item D. Conversion is only required for UDP packets; TCP handles byte order automatically.
+        \item E. Network byte order compresses integers to reduce bandwidth usage.
+    \end{enumerate}
+
+    % Question 17: 1D Even Parity Check
+    \item Analyze \textbf{Hardware State Table 3}, which shows a sequence of 8-bit data bytes each protected by a single \textbf{1D Even Parity} bit. Which byte(s) contain a detectable error?
+    \begin{enumerate}
+        \item A. Byte 1 only
+        \item B. Byte 3 only
+        \item C. Bytes 2 and 4
+        \item D. No errors detected
+        \item E. Byte 2 only
+    \end{enumerate}
+
+    % Question 18: Error Detection vs Correction
+    \item What is the fundamental difference between \textbf{error detection} and \textbf{error correction} in the context of parity schemes?
+    \begin{enumerate}
+        \item A. Error detection identifies that an error exists; error correction identifies \emph{where} the error is and can fix it. 1D parity can only detect; 2D parity can also correct single-bit errors.
+        \item B. Error detection fixes the error automatically; error correction only logs it.
+        \item C. Error detection requires more redundant bits than error correction.
+        \item D. Error correction works only on even-length data; error detection works on any length.
+        \item E. There is no difference; both terms are interchangeable.
+    \end{enumerate}
+
+    % Question 19: TCP vs UDP
+    \item Which of the following correctly distinguishes TCP from UDP?
+    \begin{enumerate}
+        \item A. TCP is connectionless and unreliable; UDP is connection-oriented and reliable.
+        \item B. TCP provides reliable, in-order byte-stream delivery with congestion control; UDP provides unreliable datagram delivery with no delivery guarantees.
+        \item C. UDP supports larger payloads than TCP because it has no header overhead.
+        \item D. TCP is used only for video streaming; UDP is used only for web traffic.
+        \item E. TCP and UDP are identical except for their port number ranges.
+    \end{enumerate}
+
+    % Question 20: Internet Protocol Stack
+    \item Which of the following correctly lists the layers of the Internet protocol stack from \textbf{top to bottom}?
+    \begin{enumerate}
+        \item A. Physical $\to$ Link $\to$ Network $\to$ Transport $\to$ Application
+        \item B. Application $\to$ Transport $\to$ Network $\to$ Link $\to$ Physical
+        \item C. Application $\to$ Network $\to$ Transport $\to$ Link $\to$ Physical
+        \item D. Transport $\to$ Application $\to$ Network $\to$ Physical $\to$ Link
+        \item E. Application $\to$ Session $\to$ Presentation $\to$ Transport $\to$ Network
+    \end{enumerate}
+
+    % Question 21: CGI Definition
+    \item What is \textbf{CGI (Common Gateway Interface)} in the context of web servers?
+    \begin{enumerate}
+        \item A. A protocol for encrypting HTTP traffic between the client and server.
+        \item B. A standard that defines how a web server passes a client's request to an external program, which generates dynamic content and returns it to the server for delivery to the client.
+        \item C. A caching mechanism that stores frequently accessed web pages in the server's memory.
+        \item D. A JavaScript runtime that executes code in the client's web browser.
+        \item E. A DNS extension that maps hostnames to multiple IP addresses for load balancing.
+    \end{enumerate}
+
+    % Question 22: accept() semantics
+    \item What does the \texttt{accept()} system call do on a server?
+    \begin{enumerate}
+        \item A. It sends an acknowledgment packet back to the client to complete the TCP handshake.
+        \item B. It blocks until a client connects, then returns a \emph{new} connected file descriptor for that specific client while the original listening descriptor remains open for future connections.
+        \item C. It closes the listening socket and replaces it with a connected socket.
+        \item D. It creates a new child process to handle the client.
+        \item E. It binds the server's socket to a specific port number.
+    \end{enumerate}
+
+    % Question 23: HTTP Request Format
+    \item What are the three components of an \textbf{HTTP request line}?
+    \begin{enumerate}
+        \item A. Hostname, Port Number, Protocol Version
+        \item B. Method (e.g., \texttt{GET}, \texttt{POST}), URI (e.g., \texttt{/index.html}), HTTP Version (e.g., \texttt{HTTP/1.1})
+        \item C. Source IP, Destination IP, Payload Length
+        \item D. Status Code, Reason Phrase, Content-Type
+        \item E. Username, Password, Session Token
+    \end{enumerate}
+
+    % Question 24: DNS Purpose
+    \item What is the primary purpose of the \textbf{Domain Name System (DNS)}?
+    \begin{enumerate}
+        \item A. To encrypt all network traffic between a client and a server.
+        \item B. To provide a distributed database that maps human-readable hostnames to IP addresses (and vice versa).
+        \item C. To route packets between different autonomous systems on the internet.
+        \item D. To assign MAC addresses to newly manufactured network interface cards.
+        \item E. To compress HTTP payloads for faster transmission.
+    \end{enumerate}
+
+    % Question 25: Even vs Odd Parity Definition
+    \item What is the difference between \textbf{even parity} and \textbf{odd parity}?
+    \begin{enumerate}
+        \item A. Even parity sets the parity bit so the total number of 1-bits (data + parity) is even; odd parity sets it so the total is odd.
+        \item B. Even parity counts only the even-indexed bits; odd parity counts only the odd-indexed bits.
+        \item C. Even parity is used for data sent over wires; odd parity is used for wireless transmissions.
+        \item D. Even parity can detect 2-bit errors; odd parity can only detect 1-bit errors.
+        \item E. There is no difference; both always set the parity bit to 1.
+    \end{enumerate}
+
+\end{enumerate}
+
+\newpage
+\section*{Reference Material}
+
+\subsection*{Hardware State Tables}
+
+\textbf{Hardware State Table 1: 2D Even Parity Block} \\
+\textit{Note: The rightmost column contains the row parity bits. The bottom row contains the column parity bits. The protocol uses Even Parity.}
+\begin{verbatim}
+Data Bytes:
+Row 1:  1  0  1  1  0  1  0  0  |  0
+Row 2:  0  1  1  0  1  0  1  1  |  1
+Row 3:  1  1  0  1  0  1  1  0  |  0
+Row 4:  0  0  1  1  1  0  0  1  |  0
+--------------------------------------
+Col P:  0  0  1  0  0  0  0  0
+\end{verbatim}
+
+\vspace{1cm}
+
+\textbf{Hardware State Table 2: 2D Odd Parity Block} \\
+\textit{Note: The rightmost column contains the row parity bits. The bottom row contains the column parity bits. The protocol uses Odd Parity.}
+\begin{verbatim}
+Data Bytes:
+Row 1:  0  0  0  0  0  0  0  0  |  1
+Row 2:  0  1  1  0  1  0  1  0  |  1
+Row 3:  1  1  1  1  0  0  0  0  |  1
+Row 4:  0  1  0  1  0  1  0  1  |  1
+--------------------------------------
+Col P:  1  1  1  1  0  0  0  0
+\end{verbatim}
+
+\vspace{1cm}
+
+\textbf{Hardware State Table 3: 1D Even Parity} \\
+\textit{Note: Each row is an 8-bit data byte followed by a single even parity bit. In even parity, the total number of 1-bits (data + parity) must be even.}
+\begin{verbatim}
+         b7  b6  b5  b4  b3  b2  b1  b0  |  P
+Byte 1:   1   0   1   1   0   0   1   0  |  0
+Byte 2:   0   1   1   0   0   1   0   1  |  1
+Byte 3:   1   1   0   0   1   0   1   0  |  0
+Byte 4:   0   0   1   0   0   1   1   1  |  1
+\end{verbatim}
+
+\newpage
+\section*{Answer Key \& Explanations (For Instructor Only)}
+\begin{itemize}
+    \item \textbf{1. A} - To find the error in the 2D parity block, we must check all rows and columns for Even Parity (where the sum of 1s, including the parity bit, must be even). 
+    \begin{itemize}
+        \item Row 1: 4 ones + parity 0 = 4 (Even, OK)
+        \item Row 2: 5 ones + parity 1 = 6 (Even, OK)
+        \item Row 3: 5 ones + parity 0 = 5 (Odd, ERROR in Row 3)
+        \item Row 4: 4 ones + parity 0 = 4 (Even, OK)
+    \end{itemize}
+    Checking the columns:
+    \begin{itemize}
+        \item Col 1: 1+0+1+0 = 2, parity 0 (Even, OK)
+        \item Col 2: 0+1+1+0 = 2, parity 0 (Even, OK)
+        \item Col 3: 1+1+0+1 = 3, parity 1 (Even, OK)
+        \item Col 4: 1+0+1+1 = 3, parity 0 (Odd, ERROR in Col 4)
+    \end{itemize}
+    The intersection of the errors is Row 3, Column 4 (0-indexed index 3). The corrupted bit is \texttt{1}, which must be flipped to \texttt{0}. The corrupted byte is \texttt{11010110} (\texttt{0xD6}). The corrected byte is \texttt{11000110} (\texttt{0xC6}).
+    
+    \item \textbf{2. B} - To analyze the Odd Parity block, we check the sum of 1s (including the parity bit). It must be odd.
+    \begin{itemize}
+        \item Row 1: 0 ones + 1 = 1 (Odd, OK)
+        \item Row 2: 4 ones + 1 = 5 (Odd, OK)
+        \item Row 3: 4 ones + 1 = 5 (Odd, OK)
+        \item Row 4: 4 ones + 1 = 5 (Odd, OK)
+    \end{itemize}
+    All rows appear correct. Now check the columns:
+    \begin{itemize}
+        \item Col 1: 0+0+1+0 = 1, parity 1. Total = 2 (Even, ERROR)
+        \item Col 2: 0+1+1+1 = 3, parity 1. Total = 4 (Even, ERROR)
+        \item Col 3: 0+1+1+0 = 2, parity 1. Total = 3 (Odd, OK)
+    \end{itemize}
+    Because Column 1 and Column 2 show errors, but NO rows show errors, this means that exactly two bits were flipped in the same row (specifically in Cols 1 and 2). This keeps the row parity valid but breaks the column parities. Since 2D parity can only correct single-bit errors, the receiver knows errors occurred but cannot pinpoint the exact row to correct them.
+    
+    \item \textbf{3. C} - To be on the same local network, the two IP addresses must have identical network prefixes. We compare the binary representations of the IPs:
+    \begin{itemize}
+        \item \texttt{10.4.127.16} = \texttt{00001010 . 00000100 . 01111111 . 00010000}
+        \item \texttt{10.4.128.16} = \texttt{00001010 . 00000100 . 10000000 . 00010000}
+    \end{itemize}
+    The first two octets (\texttt{10.4}) are identical (16 bits). The third octets differ at the very first bit (\texttt{0} vs \texttt{1}). Therefore, the longest matching prefix is exactly 16 bits. A /16 subnet mask is \texttt{255.255.0.0}.
+    
+    \item \textbf{4. A} - Using the AIMD formula: 
+    \begin{itemize}
+        \item Initial: $w(0) = 1000$
+        \item RT 1 (Success): $w(1) = 1000 + 200 = 1200$
+        \item RT 2 (Success): $w(2) = 1200 + 200 = 1400$
+        \item RT 3 (Lost): $w(3) = 1400 \times (1/2) = 700$
+        \item RT 4 (Success): $w(4) = 700 + 200 = 900$
+    \end{itemize}
+    
+    \item \textbf{5. B} - The file size is 1280 bytes, and the payload per packet is 160 bytes. This requires $1280 / 160 = 8$ packets. Each packet has 40 bytes of overhead (20 byte TCP + 20 byte IP). Total overhead = $8 \times 40 = 320$ bytes. The total bytes transmitted = Total Payload + Total Overhead = $1280 + 320 = 1600$ bytes. The percentage of overhead is $320 / 1600 = 32 / 160 = 1/5 = 20.0\%$.
+    
+    \item \textbf{6. C} - To resolve a domain with an completely empty cache, the iterative DNS resolver must query the hierarchy from top to bottom:
+    \begin{enumerate}
+        \item The Root Nameserver (returns the IP of the \texttt{.edu} TLD nameserver)
+        \item The \texttt{.edu} TLD Nameserver (returns the IP of the \texttt{stonybrook.edu} nameserver)
+        \item The \texttt{stonybrook.edu} Authoritative Nameserver (returns the IP of the \texttt{cs.stonybrook.edu} nameserver)
+        \item The \texttt{cs.stonybrook.edu} Authoritative Nameserver (returns the IP of the \texttt{www} host)
+    \end{enumerate}
+    This requires a minimum of 4 distinct queries.
+    
+    \item \textbf{7. A} - 
+    \begin{itemize}
+        \item \textbf{HTTP 1.0 (No Parallel):} Each file requires a new TCP handshake (1 RTT) and a request/response (1 RTT), totaling 2 RTT (100ms) per file. The HTML file takes 100ms. The client then sequentially downloads 4 images ($4 \times 100\text{ms} = 400\text{ms}$). Total = 500ms.
+        \item \textbf{HTTP 1.1 (Pipelining):} The HTML file requires a TCP handshake (1 RTT) and request/response (1 RTT) = 2 RTT (100ms). The client parses the HTML and pipelines the 4 image requests over the \textit{already established} persistent connection. The pipelined requests and their responses take exactly 1 RTT (50ms) to return. Total = 150ms.
+    \end{itemize}
+
+    \item \textbf{8. A} - When the public web server replies, it addresses the packet to the public-facing IP and Port of the NAT router. Therefore, while traveling over the public internet, the Source is the web server (\texttt{93.184.216.34:443}) and the Destination is the NAT router's public interface (\texttt{203.0.113.5:50000}). Once the packet reaches the NAT router, the NAT table translates the destination back to the private client, changing the Destination IP to \texttt{192.168.1.50} and the Destination Port to \texttt{40000} before routing it over the LAN.
+    
+    \item \textbf{9. A} - Sockets are distinguished by their behavior and lifecycle. A server creates exactly one listening descriptor (welcoming socket) per port it listens on. This socket exists for the lifetime of the server and handles incoming `connect()` requests. When the server calls `accept()`, the kernel creates a brand new connected descriptor (connection socket) specifically bound to that unique client. Because there is 1 server process listening, and 2 active clients, there is 1 Listening Descriptor and 2 Connected Descriptors.
+
+    \item \textbf{10. B} - The client-server model is a fundamental network architecture. A client process initiates a transaction by sending a request, and the server process responds by interpreting the request, performing the appropriate action on its resources, and sending a response back. Importantly, a single host can run both client and server processes simultaneously.
+
+    \item \textbf{11. B} - An IP address is a numeric identifier for a host on a network. IPv4 uses a 32-bit unsigned integer (e.g., \texttt{128.2.194.242}), while IPv6 uses 128 bits. Option A describes a MAC address. Option C describes a domain name (resolved to an IP via DNS). Option D describes a port number.
+
+    \item \textbf{12. B} - A TCP connection is uniquely identified by the 4-tuple: (client IP address, client port, server IP address, server port). This is also called a ``socket pair.'' This is why a server on a single port (e.g., 80) can handle thousands of simultaneous clients---each client uses a different (client IP, client port) pair.
+
+    \item \textbf{13. B} - The standard TCP server lifecycle is: (1) \texttt{socket()} creates the listening socket; (2) \texttt{bind()} associates it with a specific address and port; (3) \texttt{listen()} marks it as a passive socket ready to accept connections; (4) \texttt{accept()} blocks until a client connects and returns a new connected descriptor. The client side is simpler: \texttt{socket()} $\to$ \texttt{connect()}.
+
+    \item \textbf{14. B} - \texttt{getaddrinfo()} is the modern, protocol-independent function for resolving hostnames and service names. Given a hostname (e.g., ``www.google.com'') and/or a service (e.g., ``http''), it returns a linked list of \texttt{addrinfo} structs containing the \texttt{sockaddr} structures needed for \texttt{connect()} or \texttt{bind()}. It replaces the obsolete \texttt{gethostbyname()} (not reentrant, IPv4 only).
+
+    \item \textbf{15. A} - Well-known ports (0--1023) are permanently assigned to specific services (e.g., 22 for SSH, 80 for HTTP, 443 for HTTPS). Ephemeral ports (typically 49152--65535) are dynamically assigned by the OS to the client side of a connection. Option D reverses the ranges.
+
+    \item \textbf{16. B} - Some machines store multi-byte integers with the most significant byte first (big-endian) while others use least significant byte first (little-endian). If a little-endian machine sends the port number 80 (\texttt{0x0050}) without conversion, a big-endian receiver would interpret it as 20480 (\texttt{0x5000}). Network byte order (big-endian) is the agreed-upon standard. Functions like \texttt{htons()}, \texttt{htonl()}, \texttt{ntohs()}, and \texttt{ntohl()} perform the conversion.
+
+    \item \textbf{17. C} - Checking each byte with even parity (total 1-bits including parity must be even):
+    \begin{itemize}
+        \item Byte 1: \texttt{10110010}, ones = 4, parity = 0. Total = 4 (Even, OK).
+        \item Byte 2: \texttt{01100101}, ones = 4, parity = 1. Total = 5 (Odd, \textbf{ERROR}).
+        \item Byte 3: \texttt{11001010}, ones = 4, parity = 0. Total = 4 (Even, OK).
+        \item Byte 4: \texttt{00100111}, ones = 4, parity = 1. Total = 5 (Odd, \textbf{ERROR}).
+    \end{itemize}
+    Bytes 2 and 4 both violate even parity. Note: 1D parity can detect that an error occurred in these bytes, but it cannot determine \emph{which} bit was flipped within each byte.
+
+    \item \textbf{18. A} - 1D parity can \emph{detect} that an odd number of bit flips occurred (it cannot detect an even number of flips, and it cannot identify \emph{which} bit flipped). 2D parity adds row and column parity bits, allowing the receiver to pinpoint the exact bit that flipped (the intersection of the failing row and column) and correct it. However, 2D parity cannot correct multi-bit errors---it can only detect them.
+
+    \item \textbf{19. B} - TCP (Transmission Control Protocol) is connection-oriented and provides reliable, ordered byte-stream delivery with flow control and congestion control. UDP (User Datagram Protocol) is connectionless and provides best-effort datagram delivery with no guarantees of ordering, reliability, or congestion control. UDP is used when low latency matters more than reliability (e.g., DNS, video streaming).
+
+    \item \textbf{20. B} - The Internet protocol stack from top to bottom is: Application (HTTP, FTP, DNS), Transport (TCP, UDP), Network (IP), Link (Ethernet, WiFi), Physical (bits on a wire). Option A is bottom-to-top. Option E describes the OSI model, not the Internet model.
+
+    \item \textbf{21. B} - CGI is a standard interface between a web server and an external program. When a client requests a URL mapped to a CGI program, the server forks a child process, sets environment variables (e.g., \texttt{QUERY\_STRING}), and executes the CGI program. The program generates dynamic content (e.g., HTML) and writes it to \texttt{stdout}, which the server sends back to the client as the HTTP response body.
+
+    \item \textbf{22. B} - \texttt{accept()} waits for an incoming connection request on a listening socket. When a client connects, \texttt{accept()} returns a \emph{new} file descriptor (the connected descriptor) that is bound to this specific client's socket pair. The original listening descriptor remains open and continues to accept future connections. This is the key distinction: the listening socket is reusable; each connected socket is dedicated to one client.
+
+    \item \textbf{23. B} - An HTTP request line has exactly three components: (1) the method (\texttt{GET}, \texttt{POST}, \texttt{HEAD}, etc.), (2) the URI identifying the requested resource (e.g., \texttt{/index.html}), and (3) the HTTP version (e.g., \texttt{HTTP/1.1}). The request line is followed by request headers and an optional body. Option D describes an HTTP \emph{response} status line.
+
+    \item \textbf{24. B} - DNS is a globally distributed, hierarchical database that maps domain names (e.g., \texttt{www.cs.stonybrook.edu}) to IP addresses and vice versa. It is queried by applications via functions like \texttt{getaddrinfo()}. Without DNS, users would need to memorize numerical IP addresses. Option C describes routing protocols (e.g., BGP).
+
+    \item \textbf{25. A} - In even parity, the parity bit is set so that the total count of 1-bits across the data and parity bit is even. In odd parity, the parity bit is set so the total is odd. Both can detect single-bit errors (or any odd number of bit flips). Neither can detect an even number of bit flips.
+\end{itemize}
+
+\end{document}
