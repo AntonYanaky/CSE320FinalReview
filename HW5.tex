@@ -1,0 +1,557 @@
+\documentclass[9pt]{extarticle}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\begin{document}
+\setlist[enumerate]{nosep, topsep=1pt, itemsep=1pt, partopsep=0pt, parsep=0pt}
+
+
+\begin{center}
+    \Large \textbf{HW5}\\[0.3cm]
+\end{center}
+\vspace{0.5cm}
+
+\begin{enumerate}[leftmargin=*]
+
+% ============================================================
+% DATA STRUCTURES & CONSTANTS
+% ============================================================
+
+\needspace{6\baselineskip}
+\item The game board cells are stored as a flattened 2D array in row-major order. Given a board of size \texttt{N}, what is the correct expression to access the cell at position \texttt{(x, y)}?
+\begin{enumerate}\item \texttt{board->cells[(x * board->size) + (y * board->size)]}
+        \item \texttt{board->cells[x * y]}
+        \item \texttt{board->cells[x + y]}
+        \item \texttt{board->cells[y * board->size + x]}
+        \item \texttt{board->cells[x * board->size + y]}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What is the value of \texttt{CELL\_SNAKE\_0} in the \texttt{cell\_t} enum?
+\begin{enumerate}\item \texttt{0}
+        \item \texttt{8}
+        \item \texttt{10}
+        \item \texttt{16}
+        \item \texttt{3}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item A snake belonging to player 5 occupies several cells on the board. What value does each of those cells hold?
+\begin{enumerate}\item \texttt{17}
+        \item \texttt{10}
+        \item \texttt{5}
+        \item \texttt{15}
+        \item \texttt{50}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What is \texttt{MAX\_SNAKE\_LENGTH}?
+\begin{enumerate}\item \texttt{1024}
+        \item \texttt{128}
+        \item \texttt{256}
+        \item \texttt{512}
+        \item \texttt{64}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item In the \texttt{snake\_t} structure, \texttt{body[0]} always represents:
+\begin{enumerate}\item The head of the snake
+        \item The most recently added segment
+        \item The tail of the snake
+        \item The midpoint of the snake
+        \item The cell directly behind the head\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What is the default board size if the \texttt{-b} flag is not provided?
+\begin{enumerate}\item \texttt{30}
+        \item \texttt{20}
+        \item \texttt{50}
+        \item \texttt{15}
+        \item \texttt{10}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What is the valid range of board sizes?
+\begin{enumerate}\item 5 to 50
+        \item 10 to 50
+        \item 1 to 100
+        \item 10 to 100
+        \item 20 to 50\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What is the maximum number of concurrent players the server can support?
+\begin{enumerate}\item 32
+        \item 2
+        \item 16
+        \item 8
+        \item 4\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What is the default value for max players if the \texttt{-m} flag is omitted?
+\begin{enumerate}\item 1
+        \item 4
+        \item 2
+        \item 8
+        \item 16\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The \texttt{direction\_t} enum assigns \texttt{DIR\_UP = 0}. What are the values of \texttt{DIR\_DOWN}, \texttt{DIR\_LEFT}, and \texttt{DIR\_RIGHT}, respectively?
+\begin{enumerate}\item 3, 1, 2
+        \item 2, 3, 1
+        \item 2, 1, 3
+        \item 1, 3, 2
+        \item 1, 2, 3\end{enumerate}
+
+% ============================================================
+% COORDINATE SYSTEM & GAME LOGIC
+% ============================================================
+
+\needspace{6\baselineskip}
+\item On the game board, position \texttt{(0, 0)} refers to:
+\begin{enumerate}\item Center of the board
+        \item Top-right corner
+        \item Bottom-right corner
+        \item Top-left corner
+        \item Bottom-left corner\end{enumerate}
+
+\needspace{6\baselineskip}
+\item A snake's head is at position \texttt{(5, 3)} and its direction is \texttt{DIR\_UP}. After one call to \texttt{snake\_advance}, assuming no collision, where is the new head?
+\begin{enumerate}\item \texttt{(5, 3)}
+        \item \texttt{(4, 3)}
+        \item \texttt{(6, 3)}
+        \item \texttt{(5, 2)}
+        \item \texttt{(5, 4)}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item A snake is currently moving \texttt{DIR\_RIGHT}. The client sends a direction change to \texttt{DIR\_LEFT}. What happens?
+\begin{enumerate}\item The direction change is queued for next tick
+        \item The function returns \texttt{-1} (error)
+        \item The snake immediately reverses direction
+        \item The input is silently ignored and returns 0
+        \item The snake dies from self-collision\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What does \texttt{snake\_advance} return when the snake eats an apple?
+\begin{enumerate}\item \texttt{-1}
+        \item \texttt{2}
+        \item \texttt{3}
+        \item \texttt{0}
+        \item \texttt{1}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What does \texttt{snake\_advance} return when the snake collides with a wall?
+\begin{enumerate}\item \texttt{2}
+        \item \texttt{-1}
+        \item \texttt{3}
+        \item \texttt{1}
+        \item \texttt{0}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item When a snake eats an apple, which of the following is true?
+\begin{enumerate}\item The tail cell is NOT cleared; length is incremented; a new apple is placed
+        \item The tail cell is cleared and a new apple is placed
+        \item The snake teleports to a random location
+        \item The length is incremented but no new apple is placed
+        \item The tail cell is cleared to \texttt{CELL\_EMPTY}; length stays the same\end{enumerate}
+
+\needspace{6\baselineskip}
+\item During normal movement (no apple, no collision), what happens to the tail cell?
+\begin{enumerate}\item It remains as the snake's cell value
+        \item It is set to \texttt{CELL\_APPLE}
+        \item It is set to \texttt{CELL\_SNAKE\_0}
+        \item It is set to \texttt{CELL\_WALL}
+        \item It is set to \texttt{CELL\_EMPTY}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The \texttt{snake\_t} struct has both a \texttt{direction} and a \texttt{next\_direction} field. Why?
+\begin{enumerate}\item There is no functional difference; one is a backup of the other
+        \item To allow the snake to move diagonally
+        \item To prevent the snake from reversing into itself by buffering input until the next tick
+        \item To allow two simultaneous direction changes per tick
+        \item To store the direction from two ticks ago for animation\end{enumerate}
+
+\needspace{6\baselineskip}
+\item On a board of size 20, a snake with \texttt{id = 0} starts at which position?
+\begin{enumerate}\item \texttt{(0, 0)}
+        \item \texttt{(10, 10)}
+        \item \texttt{(5, 5)}
+        \item \texttt{(1, 1)}
+        \item \texttt{(15, 5)}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item On a board of size 20, a snake with \texttt{id = 1} starts at which position?
+\begin{enumerate}\item \texttt{(10, 10)}
+        \item \texttt{(15, 15)}
+        \item \texttt{(15, 5)}
+        \item \texttt{(5, 15)}
+        \item \texttt{(5, 5)}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item Every newly spawned snake has an initial length of:
+\begin{enumerate}\item 5
+        \item 0
+        \item 3
+        \item 10
+        \item 1\end{enumerate}
+
+\needspace{6\baselineskip}
+\item Every newly spawned snake's initial direction is:
+\begin{enumerate}\item \texttt{DIR\_LEFT}
+        \item \texttt{DIR\_RIGHT}
+        \item \texttt{DIR\_DOWN}
+        \item \texttt{DIR\_UP}
+        \item Random\end{enumerate}
+
+\needspace{6\baselineskip}
+\item During \texttt{board\_init}, which cells are set to \texttt{CELL\_WALL}?
+\begin{enumerate}\item All cells where \texttt{x == 0}, \texttt{x == size-1}, \texttt{y == 0}, or \texttt{y == size-1}
+        \item Every other cell in a checkerboard pattern
+        \item Only the four corner cells
+        \item All cells in the interior
+        \item No cells; walls are added later\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The apple placement algorithm in \texttt{board\_place\_apple} uses:
+\begin{enumerate}\item \texttt{arc4random()}
+        \item \texttt{random()} from POSIX
+        \item A custom linear congruential generator via \texttt{board\_random()}
+        \item \texttt{rand()} from the C standard library
+        \item \texttt{/dev/urandom}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item In \texttt{board\_tick}, snakes are advanced in what order?
+\begin{enumerate}\item Reverse order of ID (7 down to 0)
+        \item Order of ID (0 through \texttt{MAX\_PLAYERS - 1})
+        \item Random order each tick
+        \item Alphabetical by player name
+        \item Order of connection time (earliest first)\end{enumerate}
+
+% ============================================================
+% PROTOCOL
+% ============================================================
+
+\needspace{6\baselineskip}
+\item All client-to-server messages are exactly how many bytes?
+\begin{enumerate}\item 8 bytes
+        \item 1 byte
+        \item 2 bytes
+        \item 4 bytes
+        \item Variable length\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What is the type byte for a client JOIN message?
+\begin{enumerate}\item \texttt{0x10}
+        \item \texttt{0x00}
+        \item \texttt{0x01}
+        \item \texttt{0x02}
+        \item \texttt{0x03}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What is the type byte for a server WELCOME message?
+\begin{enumerate}\item \texttt{0x30}
+        \item \texttt{0x10}
+        \item \texttt{0x01}
+        \item \texttt{0x20}
+        \item \texttt{0xF0}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item A WELCOME message is exactly how many bytes?
+\begin{enumerate}\item 8 bytes
+        \item 6 bytes
+        \item 4 bytes
+        \item 2 bytes
+        \item 3 bytes\end{enumerate}
+
+\needspace{6\baselineskip}
+\item In the WELCOME message, the fields at offsets 1, 2, and 3 are:
+\begin{enumerate}\item Board size, max players, player ID
+        \item Player ID, board size, max players
+        \item Max players, board size, player ID
+        \item Board size, player ID, max players
+        \item Player ID, max players, board size\end{enumerate}
+
+\needspace{6\baselineskip}
+\item All multi-byte integers in the protocol are transmitted in:
+\begin{enumerate}\item Little-endian (host) byte order
+        \item ASCII-encoded decimal
+        \item Network byte order (big-endian)
+        \item Platform-dependent byte order
+        \item Two's complement only\end{enumerate}
+
+\needspace{6\baselineskip}
+\item What error code does the server send when the game is full and a new client tries to JOIN?
+\begin{enumerate}\item \texttt{0x00}
+        \item \texttt{0x03}
+        \item \texttt{0x02}
+        \item \texttt{0xFF}
+        \item \texttt{0x01}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The type byte for a GAME\_STATE broadcast message is:
+\begin{enumerate}\item \texttt{0x10}
+        \item \texttt{0x30}
+        \item \texttt{0x40}
+        \item \texttt{0xF0}
+        \item \texttt{0x20}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item In a GAME\_STATE message, each alive snake contributes how many bytes?
+\begin{enumerate}\item \texttt{8 + (length * 2)}
+        \item \texttt{4 + length}
+        \item \texttt{4 + (length * 4)}
+        \item \texttt{4 + (length * 2)}
+        \item \texttt{2 + (length * 4)}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The GAME\_OVER message uses \texttt{0xFF} as the winner ID field to indicate:
+\begin{enumerate}\item No winner (server shutting down)
+        \item The game was a draw
+        \item Player 255 won
+        \item All players are alive
+        \item An error occurred\end{enumerate}
+
+\needspace{6\baselineskip}
+\item If the client handler receives a message whose first byte is not \texttt{0x01} (JOIN) as its very first message, the server should:
+\begin{enumerate}\item Send an ERROR with code \texttt{0x01}
+        \item Ignore it and wait for a valid JOIN
+        \item Send an ERROR with code \texttt{0x03} and close the connection
+        \item Crash the server
+        \item Send a WELCOME anyway\end{enumerate}
+
+% ============================================================
+% THREADING & CONCURRENCY
+% ============================================================
+
+\needspace{6\baselineskip}
+\item The server uses which threading model?
+\begin{enumerate}\item \texttt{fork()}-per-client (multiprocess)
+        \item Single-threaded with \texttt{epoll()}
+        \item Thread-per-client with pthreads
+        \item Thread pool with work queue
+        \item Single-threaded with \texttt{select()}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item How many game loop threads does the server create?
+\begin{enumerate}\item One per alive snake
+        \item 8
+        \item 0
+        \item One per connected client
+        \item 1\end{enumerate}
+
+\needspace{6\baselineskip}
+\item Client handler threads should be created as:
+\begin{enumerate}\item Processes via \texttt{fork()}
+        \item Daemon threads that survive server shutdown
+        \item Detached threads, so resources are freed automatically on exit
+        \item Joinable threads, joined in the main loop
+        \item Joinable threads, joined in the game loop\end{enumerate}
+
+\needspace{6\baselineskip}
+\item Which synchronization primitive protects the shared \texttt{game\_board\_t}?
+\begin{enumerate}\item A semaphore
+        \item A read-write lock
+        \item A condition variable alone
+        \item A \texttt{pthread\_mutex\_t}
+        \item A spinlock\end{enumerate}
+
+\needspace{6\baselineskip}
+\item Which of the following is explicitly \textbf{disallowed} in this assignment?
+\begin{enumerate}\item \texttt{pthread\_create()} and \texttt{pthread\_mutex\_lock()}
+        \item \texttt{select()}, \texttt{poll()}, and \texttt{epoll()}
+        \item \texttt{htons()} and \texttt{ntohs()}
+        \item \texttt{malloc()} and \texttt{free()}
+        \item \texttt{send()} and \texttt{recv()}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The \texttt{TICK\_INTERVAL\_MS} constant is set to:
+\begin{enumerate}\item 100 ms
+        \item 500 ms
+        \item 50 ms
+        \item 2000 ms
+        \item 200 ms\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The README warns that holding a mutex across a blocking call can cause:
+\begin{enumerate}\item A race condition
+        \item A deadlock
+        \item A segmentation fault
+        \item A memory leak
+        \item A buffer overflow\end{enumerate}
+
+\needspace{6\baselineskip}
+\item During grading, the server is compiled with \texttt{-fsanitize=thread}. What does this detect?
+\begin{enumerate}\item Memory leaks
+        \item Stack overflows
+        \item Buffer overflows
+        \item Use-after-free bugs
+        \item Data races\end{enumerate}
+
+\needspace{6\baselineskip}
+\item All entries in \texttt{client\_fds[]} and \texttt{client\_snake\_ids[]} are initialized to:
+\begin{enumerate}\item \texttt{0}
+        \item \texttt{0xFF}
+        \item \texttt{-1}
+        \item \texttt{NULL}
+        \item \texttt{-2}\end{enumerate}
+
+% ============================================================
+% SERVER LIFECYCLE & MISC
+% ============================================================
+
+\needspace{6\baselineskip}
+\item What socket option must be set on the listening socket before calling \texttt{bind()}?
+\begin{enumerate}\item \texttt{SO\_BROADCAST}
+        \item \texttt{SO\_KEEPALIVE}
+        \item \texttt{TCP\_NODELAY}
+        \item \texttt{SO\_LINGER}
+        \item \texttt{SO\_REUSEADDR}\end{enumerate}
+
+\needspace{6\baselineskip}
+\item A recommended way to handle \texttt{Ctrl+C} (SIGINT) gracefully is to:
+\begin{enumerate}\item Ignore SIGINT entirely
+        \item Send SIGKILL to all client threads
+        \item Set \texttt{server->running = 0} and close the listening socket so \texttt{accept()} returns an error
+        \item Call \texttt{exit(0)} immediately in the signal handler
+        \item Use \texttt{longjmp} to jump back to main\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The \texttt{recv()} system call may return fewer bytes than requested. The assignment recommends handling this by:
+\begin{enumerate}\item Calling \texttt{recv()} in a loop until all expected bytes are received (i.e., \texttt{recv\_exact})
+        \item Discarding partial data
+        \item Increasing the socket buffer size
+        \item Using \texttt{MSG\_WAITALL} flag exclusively
+        \item Closing and reopening the socket\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The grading breakdown allocates what percentage to concurrency tests?
+\begin{enumerate}\item 25\%
+        \item 20\%
+        \item 35\%
+        \item 30\%
+        \item 10\%\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The \texttt{main.c} file is restricted to contain ONLY:
+\begin{enumerate}\item \texttt{\#include}s, local \texttt{\#define}s, and the \texttt{main} function
+        \item \texttt{\#include}s and global variables
+        \item \texttt{\#include}s, \texttt{\#define}s, \texttt{main()}, and helper functions
+        \item Only the \texttt{main} function with no includes
+        \item Any code the student wishes\end{enumerate}
+
+\needspace{6\baselineskip}
+\item The \texttt{GAME\_STATE\_BUF\_SIZE} constant used for the serialization buffer is:
+\begin{enumerate}\item 16384
+        \item 4096
+        \item 1024
+        \item 256
+        \item 8192\end{enumerate}
+
+\end{enumerate}
+
+% ================================================================
+\newpage
+\section*{Answer Key}
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{E.} Row-major: \texttt{cells[y * size + x]}. Option A swaps x and y (common error).
+
+\item \textbf{B.} \texttt{CELL\_SNAKE\_0 = 10} per the enum. Values 0--2 are EMPTY, WALL, APPLE.
+
+\item \textbf{B.} Cell value = \texttt{CELL\_SNAKE\_0 + id} = \texttt{10 + 5 = 15}. Option D (17) would be player 7.
+
+\item \textbf{B.} \texttt{\#define MAX\_SNAKE\_LENGTH 256} in \texttt{snake.h}.
+
+\item \textbf{D.} \texttt{body[0]} is always the head per the spec.
+
+\item \textbf{D.} \texttt{BOARD\_SIZE\_DEFAULT = 20}.
+
+\item \textbf{A.} Min 10, max 50 per \texttt{BOARD\_SIZE\_MIN/MAX}.
+
+\item \textbf{E.} \texttt{MAX\_PLAYERS = 8} and \texttt{MAX\_PLAYERS\_MAX = 8}.
+
+\item \textbf{C.} \texttt{MAX\_PLAYERS\_DEFAULT = 4}.
+
+\item \textbf{C.} DOWN=1, LEFT=2, RIGHT=3 per the enum definition.
+
+\item \textbf{B.} \texttt{(0,0)} is top-left; y increases downward.
+
+\item \textbf{E.} DIR\_UP means \texttt{new\_y = head\_y - 1}, so \texttt{(5, 2)}. Option A adds 1 (common ``up means +y'' error).
+
+\item \textbf{A.} Opposite directions are silently ignored (return 0, not an error).
+
+\item \textbf{E.} Returns 2 on apple eaten, 0 normal, 1 death, -1 error.
+
+\item \textbf{E.} Returns 1 on death (wall or snake collision).
+
+\item \textbf{E.} On apple: tail is NOT cleared (snake grows), length incremented, new apple placed.
+
+\item \textbf{B.} The old tail cell is set to \texttt{CELL\_EMPTY} on normal movement.
+
+\item \textbf{B.} The two-field design buffers client input until the next tick to prevent instant reversal.
+
+\item \textbf{B.} ID\%4==0 $\Rightarrow$ \texttt{(size/4, size/4)} = \texttt{(20/4, 20/4)} = \texttt{(5, 5)}.
+
+\item \textbf{E.} ID\%4==1 $\Rightarrow$ \texttt{(3*size/4, size/4)} = \texttt{(15, 5)}.
+
+\item \textbf{B.} Initial length is 1 (just the head at \texttt{body[0]}).
+
+\item \textbf{A.} Initial direction is \texttt{DIR\_RIGHT} per the spec.
+
+\item \textbf{D.} All border cells (x==0, x==size-1, y==0, y==size-1) are walls.
+
+\item \textbf{B.} A custom LCG: \texttt{state = state * 1103515245 + 12345}, returning \texttt{(state/65536) \% 32768}.
+
+\item \textbf{E.} \texttt{board\_tick} iterates ID 0 through \texttt{MAX\_PLAYERS - 1}.
+
+\item \textbf{B.} All client messages are exactly 2 bytes (\texttt{CLIENT\_MSG\_SIZE = 2}).
+
+\item \textbf{B.} JOIN = \texttt{0x01} per \texttt{MSG\_JOIN}.
+
+\item \textbf{C.} WELCOME = \texttt{0x10} per \texttt{MSG\_WELCOME}.
+
+\item \textbf{E.} WELCOME is 4 bytes: type + player\_id + board\_size + max\_players.
+
+\item \textbf{E.} Offset 1 = player ID, offset 2 = board size, offset 3 = max players.
+
+\item \textbf{A.} The spec mandates network byte order (big-endian) with \texttt{htons/htonl/ntohs/ntohl}.
+
+\item \textbf{A.} \texttt{ERR\_GAME\_FULL = 0x01}.
+
+\item \textbf{A.} \texttt{MSG\_GAME\_STATE = 0x20}.
+
+\item \textbf{D.} Each alive snake: 1 (ID) + 2 (length) + 1 (dir) + length*4 (body) = \texttt{4 + length*4}.
+
+\item \textbf{B.} \texttt{0xFF} means no winner (e.g., server shutting down).
+
+\item \textbf{B.} First message must be JOIN; otherwise send ERROR \texttt{0x03} and close.
+
+\item \textbf{B.} Thread-per-client with pthreads. \texttt{select/poll/epoll} are disallowed.
+
+\item \textbf{C.} Exactly 1 game loop thread.
+
+\item \textbf{D.} Detached via \texttt{pthread\_detach} so resources auto-free.
+
+\item \textbf{E.} A \texttt{pthread\_mutex\_t} named \texttt{board\_mutex}.
+
+\item \textbf{A.} \texttt{select()}, \texttt{poll()}, \texttt{epoll()} are explicitly disallowed.
+
+\item \textbf{B.} \texttt{TICK\_INTERVAL\_MS = 2000} in \texttt{global.h}.
+
+\item \textbf{E.} Holding a mutex across a blocking call (e.g., \texttt{recv}) can cause deadlock.
+
+\item \textbf{C.} ThreadSanitizer (\texttt{-fsanitize=thread}) detects data races.
+
+\item \textbf{A.} Both arrays initialized to \texttt{-1} (empty slot sentinel).
+
+\item \textbf{B.} \texttt{SO\_REUSEADDR} per the spec.
+
+\item \textbf{D.} Set \texttt{running = 0} and close listen socket to break \texttt{accept()}.
+
+\item \textbf{B.} Use a \texttt{recv\_exact} helper that loops until all bytes are received.
+
+\item \textbf{D.} Concurrency tests = 35\% of the grade.
+
+\item \textbf{C.} \texttt{main.c} may only contain \texttt{\#include}s, local \texttt{\#define}s, and \texttt{main()}.
+
+\item \textbf{B.} \texttt{GAME\_STATE\_BUF\_SIZE = 8192}.
+
+\end{enumerate}
+
+\end{document}

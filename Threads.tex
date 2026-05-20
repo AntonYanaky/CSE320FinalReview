@@ -1,0 +1,606 @@
+\documentclass[9pt]{extarticle}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, decorations.pathreplacing}
+\usepackage{needspace}
+\usepackage{enumitem}
+
+\begin{document}
+\setlist[enumerate]{nosep, topsep=1pt, itemsep=1pt, partopsep=0pt, parsep=0pt}
+
+
+% Inspired by the attached progress-graph style showing safe and unsafe trajectories for overlapping critical sections. [file:26]
+
+\begin{center}
+\Large \textbf{Concurrency, Synchronization, and Processes}
+\end{center}
+\vspace{0.5cm}
+\begin{enumerate}
+
+% Question 1
+\needspace{6\baselineskip}
+\item Analyze \textbf{Code Snippet 1}. When this program is compiled and executed, which of the following best describes its behavior?
+\begin{enumerate}\item A. It executes perfectly and prints the numbers 0, 1, 2, and 3 in a non-deterministic order.
+        \item B. It creates zombie threads because \texttt{pthread\_detach} is never called by the peer threads.
+        \item C. It deadlocks because multiple threads are attempting to read the exact same memory address simultaneously without a mutex.
+        \item D. It causes a segmentation fault because the main thread passes a \texttt{NULL} pointer to the newly created threads.
+        \item E. It contains a race condition because the main thread modifies the local variable \texttt{i} concurrently with the peer threads dereferencing it.\end{enumerate}
+
+% Question 2
+\needspace{6\baselineskip}
+\item Review \textbf{Code Snippet 2}. Assuming \texttt{s0} and \texttt{s1} are initialized to 1, under what specific condition will this program experience a deadlock?
+\begin{enumerate}\item A. It will never deadlock because binary semaphores automatically detect and prevent circular wait conditions.
+        \item B. It deadlocks if Thread 0 executes \texttt{P(\&s0)} and Thread 1 executes \texttt{P(\&s1)} before either thread executes their second \texttt{P()} operation.
+        \item C. It deadlocks because the \texttt{V()} operations are called in the exact same order as the \texttt{P()} operations, violating the semaphore invariant.
+        \item D. It will always deadlock regardless of the operating system's scheduling decisions.
+        \item E. It deadlocks if and only if Thread 0 completes both of its \texttt{P()} operations before Thread 1 begins.\end{enumerate}
+
+% Question 3
+\needspace{6\baselineskip}
+\item Examine the function provided in \textbf{Code Snippet 3}. According to the strict definitions of thread safety, why is this function considered thread-unsafe?
+\begin{enumerate}\item A. It allocates memory on the thread's local stack without freeing it, causing a memory leak when called concurrently.
+        \item B. It returns a pointer to a static variable, causing concurrent calls to overwrite the same memory, making it a Class 3 thread-unsafe function.
+        \item C. It fails to protect shared variables with semaphores, making it a Class 1 thread-unsafe function.
+        \item D. It calls a thread-unsafe library function (\texttt{sprintf}) internally, making it a Class 4 thread-unsafe function.
+        \item E. It relies on persistent state across multiple invocations, making it a Class 2 thread-unsafe function.\end{enumerate}
+
+% Question 4
+\needspace{6\baselineskip}
+\item A program takes 100ms: 80\% is parallelizable, 20\% is serial. What is the speedup on 4 cores according to Amdahl's Law?
+\begin{enumerate}\item A. 1.25X
+        \item B. 3.2X
+        \item C. 4.0X
+        \item D. 5.0X
+        \item E. 2.5X\end{enumerate}
+
+% Question 5
+\needspace{6\baselineskip}
+\item Based on \textbf{Code Snippet 4}, if the main thread spawns 5 peer threads, how many distinct instances of \texttt{global\_var}, \texttt{static\_var}, and \texttt{local\_var} will exist?
+\begin{enumerate}\item A. 5 \texttt{global\_var}, 5 \texttt{static\_var}, 5 \texttt{local\_var}
+        \item B. 1 \texttt{global\_var}, 5 \texttt{static\_var}, 5 \texttt{local\_var}
+        \item C. 5 \texttt{global\_var}, 1 \texttt{static\_var}, 5 \texttt{local\_var}
+        \item D. 1 \texttt{global\_var}, 1 \texttt{static\_var}, 1 \texttt{local\_var}
+        \item E. 1 \texttt{global\_var}, 1 \texttt{static\_var}, 5 \texttt{local\_var}\end{enumerate}
+
+% Question 6
+\needspace{6\baselineskip}
+\item For an $N$-element bounded buffer, how must semaphores \texttt{slots}, \texttt{items}, and \texttt{mutex} be initialized?
+\begin{enumerate}\item A. \texttt{slots = 0}, \texttt{items = 0}, \texttt{mutex = 1}
+        \item B. \texttt{slots = 1}, \texttt{items = 0}, \texttt{mutex = N}
+        \item C. \texttt{slots = 0}, \texttt{items = N}, \texttt{mutex = 1}
+        \item D. \texttt{slots = N}, \texttt{items = 0}, \texttt{mutex = 0}
+        \item E. \texttt{slots = N}, \texttt{items = 0}, \texttt{mutex = 1}\end{enumerate}
+
+% Question 7
+\needspace{6\baselineskip}
+\item In a process-based server, how should the parent process reap zombie children without blocking the acceptance of new clients?
+\begin{enumerate}\item A. By establishing a \texttt{SIGCHLD} handler that calls \texttt{waitpid} with the \texttt{WNOHANG} option inside a \texttt{while} loop.
+        \item B. By relying on the kernel to automatically reap the children since they share the parent's file descriptor table.
+        \item C. By having the parent process call \texttt{wait()} synchronously after every \texttt{accept()} call.
+        \item D. By sending a \texttt{SIGKILL} to the child process once the client closes the connection.
+        \item E. By calling \texttt{pthread\_detach()} immediately after the \texttt{fork()} system call.\end{enumerate}
+
+% Q8: Thread termination
+\needspace{6\baselineskip}
+\item Which of the following actions will terminate \textbf{all} threads in a process, not just the calling thread?
+\begin{enumerate}\item A. Calling \texttt{pthread\_exit(NULL)} from any thread.
+        \item B. Executing \texttt{return NULL} from a peer thread's start routine.
+        \item C. Calling \texttt{pthread\_detach(pthread\_self())} from the main thread.
+        \item D. Calling \texttt{pthread\_cancel(tid)} on every thread.
+        \item E. Calling \texttt{exit(0)} from any thread.\end{enumerate}
+
+% Q9: Joinable vs Detached
+\needspace{6\baselineskip}
+\item A peer thread is created with default attributes and never joined or detached. The thread finishes execution and returns. What resource issue does this cause?
+\begin{enumerate}\item A. The thread's file descriptors are leaked to the kernel.
+        \item B. The thread becomes an orphan and is adopted by the main thread.
+        \item C. No issue; the kernel automatically frees all thread resources upon return.
+        \item D. The process receives a \texttt{SIGCHLD} that must be handled.
+        \item E. The thread's stack and metadata are never freed, causing a memory leak analogous to a zombie process.\end{enumerate}
+
+% Q10: Server connfd race
+\needspace{6\baselineskip}
+\item Consider two ways to pass \texttt{connfd} to a thread: (I) \texttt{Pthread\_create(\&tid, NULL, thread, \&connfd);} or (II) allocating a copy on the heap first. Which statement is correct?
+\begin{enumerate}\item A. (II) causes a double-free if two threads free the same pointer.
+        \item B. (II) leaks memory because \texttt{Malloc} is called but never freed.
+        \item C. Both are correct; the thread copies \texttt{connfd} before the next \texttt{Accept}.
+        \item D. (I) is preferred because it avoids the overhead of \texttt{Malloc}.
+        \item E. (I) has a race: the main thread may overwrite \texttt{connfd} with the next \texttt{Accept} before the peer thread dereferences it. (II) fixes this by giving each thread its own heap-allocated copy.\end{enumerate}
+
+% Q11: Progress graph / interleaving
+\item Two threads execute \texttt{cnt++} (initially 0). For interleaving $L_1, L_2, U_1, U_2, S_1, S_2$, what is the final value of \texttt{cnt}?
+\begin{enumerate}
+\item A. 0 \quad B. 1 \quad C. 2 \quad D. 3 \quad E. Undefined behavior
+\end{enumerate}
+
+\item For \textbf{Code Snippet 7} and \textbf{Progress Graph A}, which binary semaphore modification guarantees \texttt{cnt} is always 2 by avoiding the unsafe region?
+
+\begin{enumerate}\item A. Initialize \texttt{mutex} to 1 and execute:
+\begin{verbatim}
+P(&mutex);
+long tmp = cnt;
+tmp = tmp + 1;
+cnt = tmp;
+V(&mutex);
+\end{verbatim}
+        \item B. Initialize \texttt{mutex} to 1 and execute:
+\begin{verbatim}
+P(&mutex);
+V(&mutex);
+long tmp = cnt;
+tmp = tmp + 1;
+cnt = tmp;
+\end{verbatim}
+        \item C. Initialize \texttt{mutex} to 1 and execute:
+\begin{verbatim}
+P(&mutex);
+long tmp = cnt;
+tmp = tmp + 1;
+cnt = tmp;
+\end{verbatim}
+        \item D. Initialize \texttt{mutex} to 1 and execute:
+\begin{verbatim}
+long tmp = cnt;
+tmp = tmp + 1;
+P(&mutex);
+cnt = tmp;
+V(&mutex);
+\end{verbatim}
+        \item E. Initialize \texttt{mutex} to 0 and execute:
+\begin{verbatim}
+P(&mutex);
+long tmp = cnt;
+tmp = tmp + 1;
+cnt = tmp;
+V(&mutex);
+\end{verbatim}\end{enumerate}
+
+% Q13: Semaphore semantics
+\needspace{6\baselineskip}
+\item A semaphore \texttt{s} is initialized to 0. Thread A calls \texttt{V(\&s)} and then Thread B calls \texttt{P(\&s)}. What happens?
+\begin{enumerate}\item A. The behavior is undefined because semaphores must be initialized to at least 1.
+        \item B. Thread A blocks on \texttt{V} because \texttt{V} can only be called after \texttt{P}.
+        \item C. Thread A's \texttt{V} increments \texttt{s} to 1. Thread B's \texttt{P} decrements \texttt{s} to 0 and returns immediately.
+        \item D. Thread B receives a signal to wake up, but \texttt{s} remains 0.
+        \item E. Thread B blocks forever because \texttt{s} started at 0.\end{enumerate}
+
+% Q14: Thread-unsafe Class 2
+\needspace{6\baselineskip}
+\item The standard C library function \texttt{rand()} uses an internal \texttt{static} variable \texttt{next} to maintain state across calls. Why is \texttt{rand()} thread-unsafe, and what is the standard fix?
+\begin{enumerate}\item A. It is Class 2 (relies on persistent state across invocations); fix by rewriting as a reentrant version \texttt{rand\_r} that takes state as a parameter.
+        \item B. It is thread-safe because \texttt{static} variables are thread-local.
+        \item C. It is Class 1; fix by adding a mutex around the function body.
+        \item D. It is Class 3; fix using lock-and-copy.
+        \item E. It is Class 4; fix by replacing its internal call to \texttt{srand}.\end{enumerate}
+
+% Q15: Reentrant functions
+\needspace{6\baselineskip}
+\item Which statement about reentrant functions is \textbf{TRUE}?
+\begin{enumerate}\item A. A function that calls \texttt{malloc} can still be reentrant.
+        \item B. All thread-safe functions are reentrant.
+        \item C. A reentrant function is one that uses mutexes internally to protect shared state.
+        \item D. Reentrant functions cannot return pointers.
+        \item E. Reentrant functions access no shared variables when called from multiple threads, require no synchronization, and are a proper subset of thread-safe functions.\end{enumerate}
+
+% Q16: pthread_once
+\needspace{6\baselineskip}
+\item Why is \texttt{pthread\_once(\&once, init)} preferred over calling \texttt{init} directly at the start of each thread routine?
+\begin{enumerate}\item A. It prevents the initialization function from being interrupted by signals.
+        \item B. \texttt{pthread\_once} is faster than a direct function call.
+        \item C. It automatically creates a mutex to protect the initialized variable.
+        \item D. Direct calls would cause a compilation error in multithreaded code.
+        \item E. It guarantees the initialization function runs exactly once across all threads, regardless of which thread arrives first, avoiding redundant re-initialization or race conditions on the shared counter.\end{enumerate}
+
+% Q17: Readers-Writers
+\needspace{6\baselineskip}
+\item In the first readers-writers solution, why does only the first reader lock the writer semaphore \texttt{w}?
+\begin{enumerate}\item A. Because \texttt{w} is a counting semaphore that allows multiple \texttt{P} operations.
+        \item B. Because the mutex already protects the shared object, making \texttt{w} redundant for later readers.
+        \item C. Because subsequent readers would deadlock if they also called \texttt{P(\&w)}.
+        \item D. Because only the first reader needs to exclude writers; once one reader holds \texttt{w}, additional readers can safely read concurrently. The last reader (when \texttt{readcnt == 0}) calls \texttt{V(\&w)} to let writers proceed.
+        \item E. Because the first reader has higher priority than subsequent readers.\end{enumerate}
+
+% Q18: Readers-Writers starvation
+\needspace{6\baselineskip}
+\item In the first readers-writers problem (favoring readers), a continuous stream of readers arrives. What happens to a waiting writer?
+\begin{enumerate}\item A. The writer is guaranteed to eventually acquire the lock due to fairness.
+        \item B. The writer may starve indefinitely because each arriving reader gets priority, keeping \texttt{readcnt > 0} and \texttt{w} locked.
+        \item C. The writer will timeout and receive an error code.
+        \item D. The writer deadlocks with the readers.
+        \item E. The kernel detects the starvation and forcibly preempts a reader.\end{enumerate}
+
+% Q19: Lock-and-copy
+\needspace{6\baselineskip}
+\item The function \texttt{ctime()} returns a pointer to a static string (Class 3 thread-unsafe). A programmer wraps it using the lock-and-copy pattern. Which implementation is correct?
+\begin{enumerate}\item A. \texttt{char *r = ctime(\&t); P(\&mutex); strcpy(buf, r); V(\&mutex); return buf;}
+        \item B. \texttt{P(\&mutex); char *r = ctime(\&t); strcpy(buf, r); V(\&mutex); return buf;}
+        \item C. \texttt{P(\&mutex); char *r = ctime(\&t); V(\&mutex); strcpy(buf, r); return buf;}
+        \item D. \texttt{P(\&mutex); char *r = ctime(\&t); V(\&mutex); return r;}
+        \item E. \texttt{char buf[64]; strcpy(buf, ctime(\&t)); return buf;}\end{enumerate}
+
+% Q20: Shared variable analysis
+\needspace{6\baselineskip}
+\item In \textbf{Code Snippet 5}, with 2 peer threads running \texttt{thread\_fn}, which variables are shared?
+\begin{enumerate}\item A. Only \texttt{msgs}
+        \item B. \texttt{msgs}, \texttt{cnt}, and \texttt{i} (from main)
+        \item C. \texttt{msgs}, \texttt{cnt}, and \texttt{myid}
+        \item D. Only \texttt{cnt}
+        \item E. \texttt{msgs} and \texttt{cnt}\end{enumerate}
+
+% Q21: Concurrency models comparison
+\needspace{6\baselineskip}
+\item Which of the following correctly compares process-based, event-based, and thread-based concurrency?
+\begin{enumerate}\item A. Event-based servers require \texttt{SIGCHLD} handlers to reap connections.
+        \item B. Event-based servers can fully exploit multi-core processors; thread-based cannot.
+        \item C. Process-based servers have lower overhead than thread-based servers.
+        \item D. Process-based servers share global variables between connections; thread-based do not.
+        \item E. Thread-based servers share the process's file descriptor table; process-based servers have separate descriptor tables.\end{enumerate}
+
+% Q22: Speedup and efficiency
+\needspace{6\baselineskip}
+\item A parallel program runs in $T_1 = 12$ seconds on 1 core and $T_4 = 4$ seconds on 4 cores. What are the speedup $S_4$ and efficiency $E_4$?
+\begin{enumerate}\item A. $S_4 = 8.0$, $E_4 = 50\%$
+        \item B. $S_4 = 3.0$, $E_4 = 33\%$
+        \item C. $S_4 = 3.0$, $E_4 = 100\%$
+        \item D. $S_4 = 3.0$, $E_4 = 75\%$
+        \item E. $S_4 = 4.0$, $E_4 = 100\%$\end{enumerate}
+
+% Q23: psum-array vs psum-local (false sharing)
+\needspace{6\baselineskip}
+\item In the \texttt{psum-array} benchmark, writing to a global array \texttt{psum[t]} results in poor multi-core performance despite no logical sharing. Why?
+\begin{enumerate}\item A. The threads are accidentally reading each other's partial sums.
+        \item B. The OS serializes all writes to global arrays for safety.
+        \item C. Adjacent elements share a cache line, causing false sharing: writes in one core invalidate the line in others, wasting bus bandwidth.
+        \item D. The global array causes TLB misses on every access.
+        \item E. The threads are deadlocking on the shared array.\end{enumerate}
+
+% Q24: Memory consistency
+\needspace{6\baselineskip}
+\item Thread 1 executes \texttt{a = 1; print(b);} and Thread 2 executes \texttt{b = 1; print(a);} where \texttt{a} and \texttt{b} are initially 0. Under sequential consistency, which output is \textbf{impossible}?
+\begin{enumerate}\item A. Thread 1 prints 1, Thread 2 prints 1
+        \item B. Thread 1 prints 1, Thread 2 prints 0
+        \item C. Thread 1 prints 0, Thread 2 prints 0
+        \item D. Thread 1 prints 0, Thread 2 prints 1
+        \item E. All of the above are possible under sequential consistency.\end{enumerate}
+
+% Q25: Snoopy cache states
+\needspace{6\baselineskip}
+\item Under MESI/MOESI, if Core A has a cache line in Exclusive state and Core B reads the same address, what happens?
+\begin{enumerate}\item A. Core A downgrades to Shared and Core B obtains a Shared copy.
+        \item B. Both cores enter the Invalid state and must re-fetch from memory.
+        \item C. Core B reads from main memory; Core A's state is unchanged.
+        \item D. Core B's read is rejected and it must retry.
+        \item E. Core A's line is invalidated and Core B gets Exclusive.\end{enumerate}
+
+% Q26: Deadlock avoidance rule
+\needspace{6\baselineskip}
+\item If Thread A acquires mutexes in order \texttt{m0, m1} and Thread B in order \texttt{m1, m0}, what technique prevents deadlock?
+\begin{enumerate}\item A. Ensure Thread A always runs before Thread B by calling \texttt{pthread\_join}.
+        \item B. Have both threads acquire the mutexes in the same fixed order (e.g., always \texttt{m0} then \texttt{m1}), called a lock ordering or mutex ordering discipline.
+        \item C. Use \texttt{pthread\_mutex\_trylock} and retry on failure.
+        \item D. Replace the mutexes with counting semaphores initialized to 2.
+        \item E. Initialize both mutexes to 0 instead of 1.\end{enumerate}
+
+% Q27: Thread-unsafe Class 4
+\needspace{6\baselineskip}
+\item If function \texttt{foo()} calls the thread-unsafe \texttt{gethostbyname()} with no synchronization, what class of thread-unsafety does \texttt{foo()} exhibit?
+\begin{enumerate}\item A. \texttt{foo} is still thread-safe as long as it does not touch globals.
+        \item B. Class 2, because \texttt{foo} relies on persistent state.
+        \item C. Class 3, because \texttt{foo} returns a static pointer.
+        \item D. Class 4, because \texttt{foo} calls a thread-unsafe function.
+        \item E. Class 1, because \texttt{foo} fails to protect shared variables.\end{enumerate}
+
+% Q28: sbuf ordering
+\needspace{6\baselineskip}
+\item What happens if the bounded buffer producer operations are reordered to acquire the \texttt{mutex} before the \texttt{slots} semaphore?
+\begin{enumerate}\item A. A race condition on the buffer array because mutex is acquired too early.
+        \item B. The items count becomes negative, violating the semaphore invariant.
+        \item C. Potential deadlock: if the buffer is full, the producer holds \texttt{mutex} (blocking the consumer from removing items) and blocks on \texttt{slots}, which can never be incremented.
+        \item D. The buffer overflows because the mutex is released too early.
+        \item E. No difference; the buffer operates identically.\end{enumerate}
+
+% Q29: Amdahl's Law limit
+\item According to Amdahl's Law, if 95\% of a program can be parallelized, what is the maximum possible speedup with an \textbf{infinite} number of cores?
+\begin{enumerate}
+\item A. 5X \quad B. 10X \quad C. 19X \quad D. 20X \quad E. $\infty$
+\end{enumerate}
+
+% Q30: Thread stacks
+\needspace{6\baselineskip}
+\item Since thread stacks are not protected from each other in virtual memory, what does this mean in practice?
+\begin{enumerate}\item A. Threads cannot use local variables.
+        \item B. Thread stacks are allocated on the heap.
+        \item C. A segfault occurs if one thread's stack grows into another's.
+        \item D. A thread can read and write another thread's local stack variables if it has a pointer to them, creating subtle bugs.
+        \item E. All local variables are automatically shared between threads.\end{enumerate}
+
+% Q31: Tracing badcnt
+\item For \textbf{Code Snippet 6}, with two threads incrementing \texttt{cnt} once concurrently (initially 0), how many distinct final values are possible?
+\begin{enumerate}
+\item A. 1 (only 2) \quad B. 2 (either 1 or 2) \quad C. 3 (0, 1, or 2) \quad D. 4 \quad E. Undefined
+\end{enumerate}
+
+
+\end{enumerate}
+\newpage
+\section*{Reference Material}
+\subsection*{Code Snippets}
+\textit{Note: Assume standard CSAPP wrapper functions and macros (e.g., those with capitalized names such as \texttt{P}, \texttt{V}, \texttt{Malloc}, \texttt{Free}, \texttt{Pthread\_create}, \texttt{Pthread\_join}, etc.) are available and behave as defined in the textbook.}
+
+\vspace{0.5cm}
+\textbf{Code Snippet 1: \texttt{bad\_sharing.c}}
+\begin{verbatim}
+#include <pthread.h>
+#include <stdio.h>
+
+void *thread(void *vargp);
+
+int main() {
+    pthread_t tid[4];
+    int i;
+    
+    for (i = 0; i < 4; i++) {
+        pthread_create(&tid[i], NULL, thread, &i);
+    }
+    
+    for (i = 0; i < 4; i++) {
+        pthread_join(tid[i], NULL);
+    }
+    return 0;
+}
+
+void *thread(void *vargp) {
+    int myid = *((int *)vargp);
+    printf("Thread ID: %d\n", myid);
+    return NULL;
+}
+\end{verbatim}
+
+\vspace{0.5cm}
+\textbf{Code Snippet 2: \texttt{deadlock\_risk.c}}
+\begin{verbatim}
+#include <semaphore.h>
+
+sem_t s0, s1;
+
+void *thread0(void *vargp) {
+    P(&s0);
+    P(&s1);
+    /* Critical Section A */
+    V(&s0);
+    V(&s1);
+    return NULL;
+}
+
+void *thread1(void *vargp) {
+    P(&s1);
+    P(&s0);
+    /* Critical Section B */
+    V(&s1);
+    V(&s0);
+    return NULL;
+}
+\end{verbatim}
+
+\vspace{0.5cm}
+\textbf{Code Snippet 3: \texttt{unsafe\_func.c}}
+\begin{verbatim}
+#include <stdio.h>
+
+char *get_status_message(int status_code) {
+    static char buf[64];
+    sprintf(buf, "Process exited with status: %d", status_code);
+    return buf;
+}
+\end{verbatim}
+
+\vspace{0.5cm}
+\textbf{Code Snippet 4: \texttt{var\_mapping.c}}
+\begin{verbatim}
+#include <pthread.h>
+
+int global_var = 0;
+
+void *thread_func(void *vargp) {
+    static int static_var = 0;
+    int local_var = 0;
+    
+    global_var++;
+    static_var++;
+    local_var++;
+    
+    return NULL;
+}
+\end{verbatim}
+
+\vspace{0.5cm}
+\textbf{Code Snippet 5: \texttt{shared\_analysis.c}}
+\begin{verbatim}
+char *msgs[2] = {"Hello from 0", "Hello from 1"};
+
+void *thread_fn(void *vargp) {
+    static int cnt = 0;
+    int myid = *((int *)vargp);
+    printf("[%d]: %s (cnt=%d)\n", myid, msgs[myid], ++cnt);
+    return NULL;
+}
+\end{verbatim}
+
+\vspace{0.5cm}
+\textbf{Code Snippet 6: \texttt{badcnt\_minimal.c}}
+\begin{verbatim}
+volatile long cnt = 0;
+
+void *thread_fn(void *vargp) {
+    cnt++;  /* Load, Update, Store */
+    return NULL;
+}
+
+int main() {
+    pthread_t t1, t2;
+    Pthread_create(&t1, NULL, thread_fn, NULL);
+    Pthread_create(&t2, NULL, thread_fn, NULL);
+    Pthread_join(t1, NULL);
+    Pthread_join(t2, NULL);
+    printf("cnt = %ld\n", cnt);
+}
+\end{verbatim}
+
+\vspace{0.5cm}
+\textbf{Code Snippet 7: \texttt{badcnt\_expanded.c}}
+\begin{verbatim}
+#include <pthread.h>
+#include <semaphore.h>
+#include <stdio.h>
+
+volatile long cnt = 0;
+sem_t mutex;
+
+void *thread_fn(void *vargp) {
+    long tmp = cnt;   /* L */
+    tmp = tmp + 1;    /* U */
+    cnt = tmp;        /* S */
+    return NULL;
+}
+
+int main() {
+    pthread_t t1, t2;
+    Pthread_create(&t1, NULL, thread_fn, NULL);
+    Pthread_create(&t2, NULL, thread_fn, NULL);
+    Pthread_join(t1, NULL);
+    Pthread_join(t2, NULL);
+    printf("cnt = %ld\n", cnt);
+    return 0;
+}
+\end{verbatim}
+
+\newpage
+\subsection*{Progress Graph A: Unsynchronized \texttt{cnt++}-style update}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.15, >=Stealth]
+
+% 1. DRAW REGION FIRST (Background layer)
+\fill[red!15] (1,1) rectangle (3,3);
+\node[text=red!70!black, align=center] at (2,2) {\Large \textbf{Unsafe}\\[-0.5ex]\Large \textbf{region}};
+
+% 2. DRAW AXES (Middle layer)
+\draw[->, thick, gray!70!black] (0,0) -- (5.5,0) node[right, text=black] {\textbf{Thread 1}};
+\draw[->, thick, gray!70!black] (0,0) -- (0,5.5) node[above, text=black] {\textbf{Thread 2}};
+
+% 3. DRAW PATHS
+% Safe trajectory (green)
+\draw[green!60!black, very thick, ->] (0,0) -- (0,3) -- (4,3) -- (4,4.2);
+\node[green!60!black, above] at (2.5,3) {\small \textbf{safe}};
+
+% Unsafe trajectory (red)
+\draw[red!75!black, very thick, ->] (0,0) -- (2,0) -- (2,1) -- (4,1) -- (4,3.2);
+\node[red!75!black, above] at (3.5,1) {\small \textbf{unsafe}};
+
+% 4. DRAW GRID POINTS (Top layer, so they pop over regions and lines)
+\foreach \x in {0,1,2,3,4,5} {
+    \foreach \y in {0,1,2,3,4,5} {
+        \fill[gray!80!black] (\x,\y) circle (2.2pt);
+    }
+}
+
+% 5. DRAW LABELS & BRACES
+% Axis labels
+\foreach \x/\label in {0/H, 1/L, 2/U, 3/S, 4/T} {
+    \node[below] at (\x,-0.15) {\texttt{\label\textsubscript{1}}};
+}
+\foreach \y/\label in {0/H, 1/L, 2/U, 3/S, 4/T} {
+    \node[left] at (-0.15,\y) {\texttt{\label\textsubscript{2}}};
+}
+
+% Braces for critical sections
+\draw[decorate,decoration={brace,amplitude=5pt,mirror}] (1,-0.6) -- (3,-0.6);
+\node at (2,-1.1) {\small critical section wrt \texttt{cnt}};
+
+\draw[decorate,decoration={brace,amplitude=5pt}] (-0.6,1) -- (-0.6,3);
+\node[rotate=90] at (-1.1,2) {\small critical section wrt \texttt{cnt}};
+
+\end{tikzpicture}
+\end{center}
+
+\noindent
+Interpretation:
+\begin{itemize}
+    \item A move to the right means Thread 1 advances by one step.
+    \item A move upward means Thread 2 advances by one step.
+    \item The shaded region contains states where both threads are simultaneously inside the load-update-store critical section on \texttt{cnt}.
+\end{itemize}
+
+
+\newpage
+\section*{Answer Key (For Instructor Only)}
+\begin{itemize}
+\item \textbf{1. E} - The main thread passes the address of its local variable \texttt{i} to \texttt{pthread\_create}. Because the main thread's \texttt{for} loop continues to increment \texttt{i}, the peer threads will dereference \texttt{vargp} at unpredictable times. This is a classic race condition resulting in unintended sharing. The threads might all print "4", or any other combination, rather than 0, 1, 2, 3.
+
+\item \textbf{2. B} - This is a classic circular wait deadlock scenario. If Thread 0 acquires \texttt{s0} and is then preempted before acquiring \texttt{s1}, and Thread 1 subsequently acquires \texttt{s1}, neither thread can proceed. Thread 0 will block waiting for \texttt{s1}, and Thread 1 will block waiting for \texttt{s0}. Deadlock is non-deterministic, so it does not *always* happen (eliminating A), but it happens specifically under this interleaved execution trajectory.
+
+\item \textbf{3. B} - \texttt{get\_status\_message} is a Class 3 thread-unsafe function because it returns a pointer to a static variable (\texttt{buf}). If multiple threads call this function concurrently, they will overwrite each other's data in \texttt{buf} before they have a chance to read it. The fix is either to use the lock-and-copy technique or to force the caller to pass in a pointer to their own local buffer.
+
+\item \textbf{4. E} - Amdahl's Law formula is $S = \frac{1}{(1-p) + \frac{p}{k}}$. Here, the parallelizable fraction $p = 0.8$, and the number of cores $k = 4$. 
+\\ Sequential time = 100ms.
+\\ Parallel time = strictly serial portion + parallelized portion = $(0.2 \times 100) + \frac{0.8 \times 100}{4} = 20 + 20 = 40$ms.
+\\ Absolute Speedup = $\frac{100}{40} = 2.5$X.
+
+\item \textbf{5. E} - According to the C memory model for threads: Global variables are instantiated exactly once in virtual memory. Local static variables (declared with the \texttt{static} keyword inside a function) are also instantiated exactly once in virtual memory. However, standard local variables are allocated on the thread's individual stack. Therefore, 5 threads will result in 1 instance of \texttt{global\_var}, 1 instance of \texttt{static\_var}, and 5 distinct instances of \texttt{local\_var}.
+
+\item \textbf{6. E} - In a bounded buffer, \texttt{slots} tracks the number of empty spaces available for the producer to write to, so it must start at $N$. \texttt{items} tracks the number of filled spaces available for the consumer to read from, so it must start at 0. \texttt{mutex} enforces mutually exclusive access to the buffer itself and must be initialized to 1 (a binary semaphore).
+
+\item \textbf{7. A} - In a process-based concurrent server, the parent process cannot block on \texttt{wait()} because it needs to remain available to \texttt{accept()} new connections. Therefore, it must asynchronously handle the termination of child processes using a \texttt{SIGCHLD} signal handler. Because standard Unix signals are not queued, multiple children might terminate simultaneously, generating only one \texttt{SIGCHLD}. Thus, the handler must use a \texttt{while} loop with \texttt{waitpid(-1, 0, WNOHANG)} to reap all available zombie children without blocking.
+
+\item \textbf{8. E} - \texttt{exit()} terminates the entire process, killing all threads. \texttt{pthread\_exit} only terminates the calling thread. \texttt{return} from a thread routine terminates only that thread. \texttt{pthread\_cancel} targets one thread at a time. \texttt{pthread\_detach} changes reaping behavior, not termination.
+
+\item \textbf{9. E} - A joinable thread (the default state) that finishes without being joined or detached leaks its stack and thread metadata, similar to a zombie process. The resources are only freed when another thread calls \texttt{pthread\_join} on it, or if the thread had been detached beforehand.
+
+\item \textbf{10. E} - Passing \texttt{\&connfd} creates a race: the main thread's next \texttt{Accept} overwrites \texttt{connfd} before the peer thread dereferences it. The \texttt{Malloc} approach gives each thread its own copy. The thread is responsible for calling \texttt{Free(vargp)} to avoid leaks (eliminating C).
+
+\item \textbf{11. B} - Both threads load \texttt{cnt = 0}. Thread 1 updates to 1, Thread 2 updates to 1. Thread 1 stores 1, Thread 2 stores 1. Final value: 1. This is the classic lost-update scenario.
+
+\item \textbf{12. A} - The unsafe region exists because the three-step read-modify-write sequence on \texttt{cnt} is not atomic. If both threads are between \texttt{L} and \texttt{S} at the same time, both may read the same old value and one update can be lost. Initializing \texttt{mutex} to \texttt{1} makes it a binary semaphore that starts unlocked. Wrapping the entire sequence forces exactly one thread at a time to execute the whole critical section. In the progress graph, this removes all trajectories that pass through the overlap region, so the only reachable paths effectively go ``around'' the shaded box. Therefore the final value must be \texttt{cnt = 2}. B is wrong because initializing to 0 blocks immediately. C is wrong because the load and update happen before the lock is acquired. D is wrong because the semaphore is acquired and released before the critical section begins. E is wrong because the thread never executes \texttt{V(\&mutex)}.
+
+\item \textbf{13. C} - \texttt{V} increments \texttt{s} from 0 to 1 unconditionally. When Thread B calls \texttt{P}, \texttt{s} is 1 (nonzero), so it decrements to 0 and returns. A semaphore initialized to 0 is commonly used for signaling/synchronization between threads.
+
+\item \textbf{14. A} - \texttt{rand()} maintains internal static state (\texttt{next}) that persists across calls, making it Class 2. The reentrant fix \texttt{rand\_r(int *nextp)} eliminates internal state by requiring the caller to pass in and maintain the seed.
+
+\item \textbf{15. E} - Reentrant functions are a subset of thread-safe functions that access no shared variables and require no synchronization. Not all thread-safe functions are reentrant (e.g., a function using a mutex is thread-safe but not reentrant). Functions calling \texttt{malloc} are generally not reentrant since \texttt{malloc} uses global heap state.
+
+\item \textbf{16. E} - \texttt{pthread\_once} guarantees that the initialization function executes exactly once, regardless of how many threads call it. Without it, multiple threads could race to initialize the counter and mutex, potentially corrupting the state or reinitializing after another thread has already started using it.
+
+\item \textbf{17. D} - The semaphore \texttt{w} provides mutual exclusion between readers and writers. Only the first reader needs to lock out writers (by calling \texttt{P(\&w)}). Subsequent readers are safe because a writer cannot hold \texttt{w}. The last reader (\texttt{readcnt == 0}) releases \texttt{w}, allowing writers to proceed.
+
+\item \textbf{18. B} - In the first readers-writers problem, readers have priority. If readers continuously arrive, \texttt{readcnt} never reaches 0, so \texttt{V(\&w)} is never called, and the writer blocks on \texttt{P(\&w)} indefinitely. This is starvation, not deadlock.
+
+\item \textbf{19. B} - Lock-and-copy requires: (1) acquire the lock, (2) call the unsafe function, (3) copy the result to a private buffer while still holding the lock, (4) release the lock. Option A returns a pointer to the static variable (still shared). Option B calls \texttt{ctime} outside the lock. Option D copies outside the lock. Option E returns a pointer to a local variable (dangling).
+
+\item \textbf{20. E} - \texttt{msgs} is a global array (referenced by main and both peers). \texttt{cnt} is a static local (one instance, referenced by both peers). \texttt{myid} is a local variable on each thread's stack (separate instances, not shared). \texttt{i} from main is only used in the main thread's scope.
+
+\item \textbf{21. E} - Thread-based servers share a single address space (globals) and the same file descriptor table. Process-based servers run in separate address spaces and have separate descriptor tables whose entries refer to the same open file table entries post-fork. Event-based servers are single-threaded and cannot exploit multi-core. Process-based servers have higher overhead than thread-based.
+
+\item \textbf{22. D} - Speedup $S_4 = T_1 / T_4 = 12/4 = 3.0$. Efficiency $E_4 = S_4 / p = 3.0 / 4 = 0.75 = 75\%$. Perfect linear speedup would give $S_4 = 4.0$ and $E_4 = 100\%$.
+
+\item \textbf{23. C} - False sharing occurs when threads write to different variables that happen to share the same cache line. Each write triggers the cache coherence protocol to invalidate the line on other cores, even though no logical data is shared. The fix (\texttt{psum-local}) uses a thread-local variable and writes to the global array only once at the end.
+
+\item \textbf{24. C} - Under sequential consistency, at least one write (\texttt{a=1} or \texttt{b=1}) must complete before the other thread's read. For both threads to print 0, both reads would need to happen before both writes, which violates sequential consistency. All other outputs (1,1), (0,1), (1,0) are possible.
+
+\item \textbf{25. A} - When Core B reads an address held exclusively by Core A, Core A's cache ``snoops'' the request, supplies the data directly (avoiding a slow main memory access), and both copies transition to Shared state, reflecting that multiple caches now hold clean copies.
+
+\item \textbf{26. B} - The standard deadlock avoidance technique is a total ordering on locks: all threads must acquire locks in the same fixed order. This eliminates circular wait, one of the four necessary conditions for deadlock. The order in which locks are released is immaterial.
+
+\item \textbf{27. D} - A function that calls a thread-unsafe function is itself thread-unsafe, classified as Class 4. The fix is to replace the call with a thread-safe alternative (e.g., \texttt{gethostbyname\_r}) or use the lock-and-copy wrapper pattern.
+
+\item \textbf{28. C} - If the producer acquires \texttt{mutex} first and then blocks on \texttt{slots} (because the buffer is full), the consumer cannot acquire \texttt{mutex} to remove items and call \texttt{V(\&slots)}. This is a deadlock. The correct order acquires the counting semaphore (\texttt{slots}) first, outside the mutex.
+
+\item \textbf{29. D} - Amdahl's Law: $S = 1/((1-p) + p/k)$. With $k = \infty$: $S = 1/(1-p) = 1/(1-0.95) = 1/0.05 = 20$X. The serial 5\% limits the maximum speedup to 20X regardless of core count.
+
+\item \textbf{30. D} - Unlike processes, threads share the same virtual address space. Thread stacks have no hardware-enforced protection boundaries. If one thread obtains a pointer to another thread's local variable (e.g., by passing its address), it can freely read/write it. This is both a feature and a source of subtle bugs.
+
+\item \textbf{31. B} - Each \texttt{cnt++} is Load-Update-Store. With two threads, if the operations are fully serialized (e.g., $L_1,U_1,S_1,L_2,U_2,S_2$), \texttt{cnt = 2}. If interleaved (e.g., $L_1,L_2,U_1,U_2,S_1,S_2$), one update is lost and \texttt{cnt = 1}. The value 0 is impossible because at least one store must write $\geq 1$. Thus exactly 2 distinct values are possible: 1 or 2.
+
+\end{itemize}
+
+\end{document}

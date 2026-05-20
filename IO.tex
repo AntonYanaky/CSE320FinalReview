@@ -1,8 +1,12 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\documentclass[9pt]{extarticle}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{amsmath}
+\usepackage{needspace}
+\usepackage{enumitem}
 
 \begin{document}
+\setlist[enumerate]{nosep, topsep=1pt, itemsep=1pt, partopsep=0pt, parsep=0pt}
+
 
 \begin{center}
     \Large \textbf{Files and I/O}
@@ -12,247 +16,227 @@
 \begin{enumerate}
     
     % Question 1: Kernel Data Structures
-    \item A process opens a regular text file \texttt{data.txt} in read-only mode and is assigned file descriptor 3. The process then calls \texttt{fork()}, successfully creating a child process. Immediately after the fork, the child process calls \texttt{open()} on the exact same \texttt{data.txt} file in write-only mode and receives file descriptor 4. Assuming no other files are opened or closed by either process, what is the total number of entries related to \texttt{data.txt} in the per-process Descriptor Tables (counted across both processes), the system-wide Open File Table, and the system-wide v-node Table, respectively?
-    \begin{enumerate}
-        \item A. 3 Descriptor Table entries, 2 Open File Table entries, 1 v-node Table entry
-        \item B. 3 Descriptor Table entries, 3 Open File Table entries, 1 v-node Table entry
-        \item C. 2 Descriptor Table entries, 2 Open File Table entries, 2 v-node Table entries
-        \item D. 3 Descriptor Table entries, 1 Open File Table entry, 1 v-node Table entry
-        \item E. 2 Descriptor Table entries, 1 Open File Table entry, 1 v-node Table entry
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item A process opens \texttt{data.txt} (fd 3) and forks. The child then opens \texttt{data.txt} (fd 4). How many entries for \texttt{data.txt} are in the Descriptor Tables (both processes), Open File Table, and v-node Table, respectively?
+    \begin{enumerate}\item A. 3 Descriptor Table entries, 2 Open File Table entries, 1 v-node Table entry
+        \item B. 2 Descriptor Table entries, 1 Open File Table entry, 1 v-node Table entry
+        \item C. 3 Descriptor Table entries, 1 Open File Table entry, 1 v-node Table entry
+        \item D. 2 Descriptor Table entries, 2 Open File Table entries, 2 v-node Table entries
+        \item E. 3 Descriptor Table entries, 3 Open File Table entries, 1 v-node Table entry\end{enumerate}
 
     % Question 2: I/O Tradeoffs
-    \item You are designing a high-performance, multi-threaded Linux web server. The server must perform three distinct I/O tasks: (1) read incoming HTTP requests directly from network sockets, (2) write buffered application data to a local disk log file, and (3) safely print a termination message to the terminal from inside a \texttt{SIGINT} signal handler. Based on the strict properties and limitations of Unix I/O and Standard I/O, which of the following implementation strategies is the MOST correct and robust?
-    \begin{enumerate}
-        \item A. Use Standard I/O for the network sockets to leverage buffering, Unix I/O for the disk log, and Standard I/O for the signal handler.
-        \item B. Use Unix I/O for the network sockets, Standard I/O for the disk log, and Unix I/O for the signal handler.
-        \item C. Use Standard I/O for both the network sockets and disk log to maximize throughput, but use Unix I/O in the signal handler.
-        \item D. Use Unix I/O for all operations because Standard I/O functions are thread-unsafe and cannot be used in any multi-threaded server.
-        \item E. Use Standard I/O for the network sockets, Unix I/O for the disk log, and Unix I/O for the signal handler.
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item A multi-threaded server reads requests from sockets, writes logs to disk, and prints a message in a \texttt{SIGINT} handler. What I/O models should be used for each task respectively?
+    \begin{enumerate}\item A. Use Unix I/O for the network sockets, Standard I/O for the disk log, and Unix I/O for the signal handler.
+        \item B. Use Unix I/O for all operations because Standard I/O functions are thread-unsafe and cannot be used in any multi-threaded server.
+        \item C. Use Standard I/O for the network sockets, Unix I/O for the disk log, and Unix I/O for the signal handler.
+        \item D. Use Standard I/O for the network sockets to leverage buffering, Unix I/O for the disk log, and Standard I/O for the signal handler.
+        \item E. Use Standard I/O for both the network sockets and disk log to maximize throughput, but use Unix I/O in the signal handler.\end{enumerate}
 
     % Question 3: Short Counts
-    \item In Unix I/O, a ``short count'' occurs when the number of bytes successfully read or written is strictly less than the number of bytes requested by the application. Under which of the following specific scenarios is a short count GUARANTEED NEVER to occur (assuming no hardware failures, EOF, or external signals interrupt the system call)?
-    \begin{enumerate}
-        \item A. Reading 512 bytes from a network socket where the client has only transmitted 256 bytes so far.
-        \item B. Writing 1024 bytes of data to a local regular file on the disk.
-        \item C. Reading 100 bytes from standard input (\texttt{stdin}) connected to a user terminal.
+    \needspace{6\baselineskip}
+\item In Unix I/O, under what scenario is a "short count" guaranteed never to occur (assuming no failures, EOF, or signal interrupts)?
+    \begin{enumerate}\item A. Writing 2048 bytes of data to a network socket connected to a slow receiver.
+        \item B. Reading 100 bytes from standard input (\texttt{stdin}) connected to a user terminal.
+        \item C. Writing 1024 bytes of data to a local regular file on the disk.
         \item D. Reading 50 bytes from a local regular file on disk when the current file position is 20 bytes away from the End-of-File (EOF).
-        \item E. Writing 2048 bytes of data to a network socket connected to a slow receiver.
-    \end{enumerate}
+        \item E. Reading 512 bytes from a network socket where the client has only transmitted 256 bytes so far.\end{enumerate}
 
     % Question 4: dup2 and I/O Redirection
-    \item A shell process has file descriptor 1 (\texttt{stdout}) pointing to an Open File Table (OFT) entry for a terminal device. The reference count for this terminal OFT entry is currently 1. The process then calls \texttt{open()} to create a new regular file named \texttt{output.txt} and receives file descriptor 4. The new OFT entry for \texttt{output.txt} is initialized with a reference count of 1. The process subsequently executes the system call \texttt{dup2(4, 1)}. What is the exact state of the Open File Table reference counts immediately after this system call successfully returns?
-    \begin{enumerate}
-        \item A. Terminal OFT refcnt = 0; \texttt{output.txt} OFT refcnt = 2
-        \item B. Terminal OFT refcnt = 1; \texttt{output.txt} OFT refcnt = 1
-        \item C. Terminal OFT refcnt = 0; \texttt{output.txt} OFT refcnt = 1
-        \item D. Terminal OFT refcnt = 2; \texttt{output.txt} OFT refcnt = 0
-        \item E. Terminal OFT refcnt = 1; \texttt{output.txt} OFT refcnt = 2
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item A process has fd 1 pointing to a terminal (refcnt 1). It opens \texttt{output.txt} as fd 4 (refcnt 1), then calls \texttt{dup2(4, 1)}. What are the OFT refcnts for terminal and \texttt{output.txt} after this?
+    \begin{enumerate}\item A. Terminal OFT refcnt = 0; \texttt{output.txt} OFT refcnt = 2
+        \item B. Terminal OFT refcnt = 0; \texttt{output.txt} OFT refcnt = 1
+        \item C. Terminal OFT refcnt = 2; \texttt{output.txt} OFT refcnt = 0
+        \item D. Terminal OFT refcnt = 1; \texttt{output.txt} OFT refcnt = 2
+        \item E. Terminal OFT refcnt = 1; \texttt{output.txt} OFT refcnt = 1\end{enumerate}
 
     % Question 5: File Types and Metadata
-    \item Which of the following statements accurately describes how the Linux kernel and the C standard library handle file types, metadata, and data encoding?
-    \begin{enumerate}
-        \item A. The kernel distinguishes between ASCII text files and binary files by maintaining a specific flag in the file's v-node table entry.
-        \item B. Standard I/O functions like \texttt{fgets} and \texttt{scanf} are perfectly safe to use on binary files as long as the application checks for short counts.
-        \item C. A directory is a specific file type that consists of an array of links, and every directory contains at least two default entries: \texttt{.} (dot) and \texttt{..} (dot dot).
-        \item D. The \texttt{stat} function requires the calling process to have read permissions on the target file in order to successfully retrieve its metadata.
-        \item E. When reading a text file, the Unix kernel automatically translates Windows-style carriage return and line feed sequences (\texttt{\textbackslash r\textbackslash n}) into a single Linux-style newline (\texttt{\textbackslash n}).
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item Which of the following statements accurately describes how the Linux kernel and the C standard library handle file types, metadata, and data encoding?
+    \begin{enumerate}\item A. The \texttt{stat} function requires the calling process to have read permissions on the target file in order to successfully retrieve its metadata.
+        \item B. The kernel distinguishes between ASCII text files and binary files by maintaining a specific flag in the file's v-node table entry.
+        \item C. Standard I/O functions like \texttt{fgets} and \texttt{scanf} are perfectly safe to use on binary files as long as the application checks for short counts.
+        \item D. A directory is a specific file type that consists of an array of links, and every directory contains at least two default entries: \texttt{.} (dot) and \texttt{..} (dot dot).
+        \item E. When reading a text file, the Unix kernel automatically translates Windows-style carriage return and line feed sequences (\texttt{\textbackslash r\textbackslash n}) into a single Linux-style newline (\texttt{\textbackslash n}).\end{enumerate}
 
     % Question 6: Definition of a File
-    \item The Unix I/O model elegantly maps various system resources to a single, unified interface. Which of the following statements provides the most accurate and comprehensive definition of a ``file'' in a Linux system?
-    \begin{enumerate}
-        \item A. A file is strictly a sequence of ASCII or Unicode characters stored on a persistent disk drive, managed by the system-wide v-node table.
-        \item B. A file is a sequence of $m$ bytes that serves as a universal abstraction for I/O devices, disk partitions, terminals, and even in-memory kernel data structures.
-        \item C. A file is a structured array of links mapping filenames to inodes, used exclusively to organize the directory hierarchy.
-        \item D. A file is a buffered stream of data maintained by the C standard library to facilitate async-signal-safe communication between processes.
-        \item E. A file is an object in the Open File Table that maintains a reference count, current file position, and a buffer for network socket communication.
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item What is the most accurate and comprehensive definition of a "file" in a Linux system?
+    \begin{enumerate}\item A. A file is an object in the Open File Table that maintains a reference count, current file position, and a buffer for network socket communication.
+        \item B. A file is a buffered stream of data maintained by the C standard library to facilitate async-signal-safe communication between processes.
+        \item C. A file is strictly a sequence of ASCII or Unicode characters stored on a persistent disk drive, managed by the system-wide v-node table.
+        \item D. A file is a structured array of links mapping filenames to inodes, used exclusively to organize the directory hierarchy.
+        \item E. A file is a sequence of $m$ bytes that serves as a universal abstraction for I/O devices, disk partitions, terminals, and even in-memory kernel data structures.\end{enumerate}
 
     % Question 7: Definition of a Stream
-    \item Standard I/O models open files as ``streams.'' What is the precise definition of a stream in this context, and what is its primary operational purpose?
-    \begin{enumerate}
-        \item A. A stream is a raw integer file descriptor returned by the kernel to uniquely identify an open file within a specific process's descriptor table.
-        \item B. A stream is a system-wide kernel structure that maintains the current file position and reference count for files shared across multiple processes.
-        \item C. A stream is an abstraction consisting of a file descriptor and an associated memory buffer in user space, designed to minimize expensive Unix kernel calls.
-        \item D. A stream is a specialized network socket used exclusively for communicating with processes on other machines without encountering short counts.
-        \item E. A stream is a linked list of directory entries (\texttt{dirent}) used to efficiently traverse the file system hierarchy.
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item Standard I/O models open files as ``streams.'' What is the precise definition of a stream in this context, and what is its primary operational purpose?
+    \begin{enumerate}\item A. A stream is an abstraction consisting of a file descriptor and an associated memory buffer in user space, designed to minimize expensive Unix kernel calls.
+        \item B. A stream is a specialized network socket used exclusively for communicating with processes on other machines without encountering short counts.
+        \item C. A stream is a system-wide kernel structure that maintains the current file position and reference count for files shared across multiple processes.
+        \item D. A stream is a linked list of directory entries (\texttt{dirent}) used to efficiently traverse the file system hierarchy.
+        \item E. A stream is a raw integer file descriptor returned by the kernel to uniquely identify an open file within a specific process's descriptor table.\end{enumerate}
 
     % Question 8: Definition of Metadata & Data Structures
-    \item File metadata is defined as ``data about data.'' In the context of the Unix kernel's representation of open files, which of the following accurately defines where this metadata is primarily stored and what it contains?
-    \begin{enumerate}
-        \item A. Metadata is stored in the per-process Descriptor Table and contains the file descriptor integers (e.g., 0, 1, 2) and file pointers.
+    \needspace{6\baselineskip}
+\item Where is file metadata primarily stored, and what does it contain?
+    \begin{enumerate}\item A. Metadata is stored in the per-process Descriptor Table and contains the file descriptor integers (e.g., 0, 1, 2) and file pointers.
         \item B. Metadata is stored in the shared Open File Table and contains the current file position and the reference count for the file.
-        \item C. Metadata is stored in the shared v-node table and contains properties such as file access permissions, file size, and file type.
+        \item C. Metadata is stored in the user-space buffer allocated by Standard I/O and contains the ASCII/Unicode encoding type of the file.
         \item D. Metadata is stored directly within the first block of the file's data payload and contains the End-of-Line (EOL) character encodings.
-        \item E. Metadata is stored in the user-space buffer allocated by Standard I/O and contains the ASCII/Unicode encoding type of the file.
-    \end{enumerate}
+        \item E. Metadata is stored in the shared v-node table and contains properties such as file access permissions, file size, and file type.\end{enumerate}
 
     % Question 9: File Descriptor Definition
-    \item What is a \textbf{file descriptor} in Unix I/O?
-    \begin{enumerate}
-        \item A. A pointer to a \texttt{FILE} struct maintained by the C standard library in user space.
-        \item B. A small non-negative integer returned by \texttt{open()} that identifies an open file within a process's per-process descriptor table.
+    \needspace{6\baselineskip}
+\item What is a \textbf{file descriptor} in Unix I/O?
+    \begin{enumerate}\item A. A small non-negative integer returned by \texttt{open()} that identifies an open file within a process's per-process descriptor table.
+        \item B. A pathname string stored in the v-node table that the kernel uses to locate the file on disk.
         \item C. A 64-bit unique identifier assigned by the kernel that is globally unique across all processes.
-        \item D. A pathname string stored in the v-node table that the kernel uses to locate the file on disk.
-        \item E. A hardware register address used by the CPU to communicate directly with the disk controller.
-    \end{enumerate}
+        \item D. A hardware register address used by the CPU to communicate directly with the disk controller.
+        \item E. A pointer to a \texttt{FILE} struct maintained by the C standard library in user space.\end{enumerate}
 
     % Question 10: open() return value
-    \item When \texttt{open()} is called and succeeds, which of the following is true about the returned file descriptor?
-    \begin{enumerate}
-        \item A. It always returns exactly 0 for the first file opened by any process.
-        \item B. It returns the smallest file descriptor not currently open in the calling process's descriptor table.
-        \item C. It returns a random integer chosen by the kernel's entropy pool.
+    \needspace{6\baselineskip}
+\item When \texttt{open()} is called and succeeds, which of the following is true about the returned file descriptor?
+    \begin{enumerate}\item A. It returns the index into the system-wide Open File Table.
+        \item B. It returns a random integer chosen by the kernel's entropy pool.
+        \item C. It always returns exactly 0 for the first file opened by any process.
         \item D. It returns the inode number of the file on disk.
-        \item E. It returns the index into the system-wide Open File Table.
-    \end{enumerate}
+        \item E. It returns the smallest file descriptor not currently open in the calling process's descriptor table.\end{enumerate}
 
     % Question 11: close() behavior
-    \item What happens at the kernel level when a process calls \texttt{close(fd)}?
-    \begin{enumerate}
-        \item A. The file is immediately deleted from the disk and its inode is reclaimed.
-        \item B. The descriptor table entry for \texttt{fd} is freed, the Open File Table entry's reference count is decremented, and if the reference count reaches zero, the OFT entry is deleted.
+    \needspace{6\baselineskip}
+\item What happens at the kernel level when a process calls \texttt{close(fd)}?
+    \begin{enumerate}\item A. The file is immediately deleted from the disk and its inode is reclaimed.
+        \item B. The file's contents are flushed from the kernel's page cache to the disk.
         \item C. All other processes that share the same Open File Table entry are notified via a signal.
-        \item D. The file's contents are flushed from the kernel's page cache to the disk.
-        \item E. The v-node table entry is destroyed, preventing any other process from accessing the file.
-    \end{enumerate}
+        \item D. The v-node table entry is destroyed, preventing any other process from accessing the file.
+        \item E. The descriptor table entry is freed, the Open File Table entry's refcount is decremented, and deleted if it reaches zero.\end{enumerate}
 
     % Question 12: read/write return values
-    \item The Unix I/O function \texttt{read(fd, buf, n)} returns a value of type \texttt{ssize\_t}. What do the possible return values signify?
-    \begin{enumerate}
-        \item A. It always returns exactly \texttt{n} on success, 0 on EOF, and $-1$ on error.
-        \item B. It returns the number of bytes transferred (which may be less than \texttt{n}), 0 to indicate EOF, and $-1$ on error.
-        \item C. It returns 1 on success, 0 on EOF, and $-1$ on error, regardless of how many bytes were read.
-        \item D. It returns the new file position after the read, or $-1$ on error.
-        \item E. It returns the file descriptor of the newly created buffer, or $-1$ if the buffer is full.
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item The Unix I/O function \texttt{read(fd, buf, n)} returns a value of type \texttt{ssize\_t}. What do the possible return values signify?
+    \begin{enumerate}\item A. It always returns exactly \texttt{n} on success, 0 on EOF, and $-1$ on error.
+        \item B. It returns the new file position after the read, or $-1$ on error.
+        \item C. It returns the file descriptor of the newly created buffer, or $-1$ if the buffer is full.
+        \item D. It returns 1 on success, 0 on EOF, and $-1$ on error, regardless of how many bytes were read.
+        \item E. It returns the number of bytes transferred (which may be less than \texttt{n}), 0 to indicate EOF, and $-1$ on error.\end{enumerate}
 
     % Question 13: Current File Position
-    \item Where is the \textbf{current file position} (the offset indicating where the next read or write will occur) maintained?
-    \begin{enumerate}
-        \item A. In the per-process descriptor table, so each process has its own independent offset for every file descriptor.
-        \item B. In the system-wide Open File Table entry, so all file descriptors that share the same OFT entry share the same offset.
-        \item C. In the v-node table, so all processes that open the same file always share the same offset.
+    \needspace{6\baselineskip}
+\item Where is the \textbf{current file position} (the offset indicating where the next read or write will occur) maintained?
+    \begin{enumerate}\item A. In the v-node table, so all processes that open the same file always share the same offset.
+        \item B. In the user-space \texttt{FILE} struct managed by Standard I/O.
+        \item C. In the system-wide Open File Table entry, so all file descriptors that share the same OFT entry share the same offset.
         \item D. In a CPU register dedicated to I/O tracking.
-        \item E. In the user-space \texttt{FILE} struct managed by Standard I/O.
-    \end{enumerate}
+        \item E. In the per-process descriptor table, so each process has its own independent offset for every file descriptor.\end{enumerate}
 
     % Question 14: Text vs Binary distinction
-    \item Which of the following is true about the distinction between ``text files'' and ``binary files'' in Linux?
-    \begin{enumerate}
-        \item A. The kernel maintains a flag in the inode that marks files as either text or binary.
-        \item B. Text files use 7-bit ASCII encoding while binary files use 8-bit encoding; the kernel enforces this distinction.
-        \item C. To the kernel, there is no distinction. A Linux file is simply a sequence of bytes. The ``text'' vs.\ ``binary'' interpretation is entirely an application-level convention.
-        \item D. Binary files cannot be opened with \texttt{open()}; they require a special \texttt{bopen()} system call.
-        \item E. Text files are stored in the \texttt{.text} segment of the process's virtual address space.
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item Which of the following is true about the distinction between ``text files'' and ``binary files'' in Linux?
+    \begin{enumerate}\item A. Text files use 7-bit ASCII encoding while binary files use 8-bit encoding; the kernel enforces this distinction.
+        \item B. Text files are stored in the \texttt{.text} segment of the process's virtual address space.
+        \item C. The kernel maintains a flag in the inode that marks files as either text or binary.
+        \item D. To the kernel, there is no distinction. A Linux file is simply a sequence of bytes. The ``text'' vs.\ ``binary'' interpretation is entirely an application-level convention.
+        \item E. Binary files cannot be opened with \texttt{open()}; they require a special \texttt{bopen()} system call.\end{enumerate}
 
     % Question 15: RIO Package
-    \item The \textbf{RIO (Robust I/O)} package provides wrapper functions around Unix I/O. What specific problem do the \texttt{rio\_readn} and \texttt{rio\_writen} functions solve?
-    \begin{enumerate}
-        \item A. They encrypt data before writing it to disk for security.
-        \item B. They automatically handle short counts by repeatedly calling \texttt{read}/\texttt{write} in a loop until the full requested number of bytes has been transferred or an error/EOF occurs.
-        \item C. They convert between big-endian and little-endian byte orderings during I/O.
+    \needspace{6\baselineskip}
+\item The \textbf{RIO (Robust I/O)} package provides wrapper functions around Unix I/O. What specific problem do the \texttt{rio\_readn} and \texttt{rio\_writen} functions solve?
+    \begin{enumerate}\item A. They provide async-signal-safe versions of \texttt{printf} and \texttt{scanf}.
+        \item B. They handle short counts by calling \texttt{read}/\texttt{write} in a loop until all requested bytes are sent or EOF/error occurs.
+        \item C. They encrypt data before writing it to disk for security.
         \item D. They replace \texttt{malloc} for allocating I/O buffers on the heap.
-        \item E. They provide async-signal-safe versions of \texttt{printf} and \texttt{scanf}.
-    \end{enumerate}
+        \item E. They convert between big-endian and little-endian byte orderings during I/O.\end{enumerate}
 
     % Question 16: Default file descriptors
-    \item Every Unix process is created with three default open file descriptors. Which of the following correctly identifies them?
-    \begin{enumerate}
-        \item A. 0 = \texttt{stdin} (standard input), 1 = \texttt{stdout} (standard output), 2 = \texttt{stderr} (standard error).
-        \item B. 0 = \texttt{stdout}, 1 = \texttt{stdin}, 2 = \texttt{stderr}.
-        \item C. 0 = \texttt{stdin}, 1 = \texttt{stderr}, 2 = \texttt{stdout}.
-        \item D. 1 = \texttt{stdin}, 2 = \texttt{stdout}, 3 = \texttt{stderr}.
-        \item E. The default descriptors are assigned randomly by the kernel at process creation.
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item Every Unix process is created with three default open file descriptors. Which of the following correctly identifies them?
+    \begin{enumerate}\item A. 0 = \texttt{stdin}, 1 = \texttt{stderr}, 2 = \texttt{stdout}.
+        \item B. 0 = \texttt{stdin} (standard input), 1 = \texttt{stdout} (standard output), 2 = \texttt{stderr} (standard error).
+        \item C. 1 = \texttt{stdin}, 2 = \texttt{stdout}, 3 = \texttt{stderr}.
+        \item D. The default descriptors are assigned randomly by the kernel at process creation.
+        \item E. 0 = \texttt{stdout}, 1 = \texttt{stdin}, 2 = \texttt{stderr}.\end{enumerate}
 
     % Question 17: Standard I/O Buffering Modes
-    \item Standard I/O supports three buffering modes. Which of the following correctly describes \textbf{line buffering}?
-    \begin{enumerate}
-        \item A. Data is flushed to the kernel on every single character written.
-        \item B. Data accumulates in a user-space buffer and is flushed when the buffer is completely full.
-        \item C. Data accumulates in a user-space buffer and is flushed when a newline character is encountered or the buffer is full.
-        \item D. Data is written directly to disk with zero buffering.
-        \item E. Data is buffered only for network sockets, not for terminal or disk files.
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item Standard I/O supports three buffering modes. Which of the following correctly describes \textbf{line buffering}?
+    \begin{enumerate}\item A. Data accumulates in a user-space buffer and is flushed when a newline character is encountered or the buffer is full.
+        \item B. Data is written directly to disk with zero buffering.
+        \item C. Data is flushed to the kernel on every single character written.
+        \item D. Data accumulates in a user-space buffer and is flushed when the buffer is completely full.
+        \item E. Data is buffered only for network sockets, not for terminal or disk files.\end{enumerate}
 
     % Question 18: EOF Definition
-    \item In Unix I/O, what is \textbf{End-of-File (EOF)}?
-    \begin{enumerate}
-        \item A. A special character (byte value \texttt{0xFF}) stored at the end of every file on disk.
+    \needspace{6\baselineskip}
+\item In Unix I/O, what is \textbf{End-of-File (EOF)}?
+    \begin{enumerate}\item A. A special character (byte value \texttt{0xFF}) stored at the end of every file on disk.
         \item B. A condition detected by the kernel when the current file position reaches or exceeds the file size; it is \emph{not} a character stored in the file.
         \item C. A signal (\texttt{SIGEOF}) sent by the kernel to the process when the file ends.
-        \item D. The null terminator \texttt{'\textbackslash 0'} that C appends to every string read from a file.
-        \item E. A flag set in the v-node table entry that prevents further reads from the file.
-    \end{enumerate}
+        \item D. A flag set in the v-node table entry that prevents further reads from the file.
+        \item E. The null terminator \texttt{'\textbackslash 0'} that C appends to every string read from a file.\end{enumerate}
 
     % Question 19: File sharing after fork
-    \item After a \texttt{fork()}, how do the parent and child processes share open files?
-    \begin{enumerate}
-        \item A. The child receives completely independent copies of all Open File Table entries, so reads in one process do not affect the other's file position.
-        \item B. The child inherits the parent's descriptor table, and both processes' descriptors point to the \emph{same} Open File Table entries, sharing the same file position and access mode.
-        \item C. The child cannot access any files opened by the parent; it must re-open them.
-        \item D. The parent's file descriptors are automatically closed upon \texttt{fork()}.
-        \item E. Only file descriptors 0, 1, and 2 are inherited; all others are closed in the child.
-    \end{enumerate}
+    \needspace{6\baselineskip}
+\item After a \texttt{fork()}, how do the parent and child processes share open files?
+    \begin{enumerate}\item A. The child inherits the descriptor table, and both point to the same open file table entries, sharing file offset and status.
+        \item B. The child cannot access any files opened by the parent; it must re-open them.
+        \item C. The parent's file descriptors are automatically closed upon \texttt{fork()}.
+        \item D. The child receives completely independent copies of all Open File Table entries, so reads in one process do not affect the other's file position.
+        \item E. Only file descriptors 0, 1, and 2 are inherited; all others are closed in the child.\end{enumerate}
 
     % Question 20: open vs fopen
-    \item What is the fundamental difference between the Unix I/O function \texttt{open()} and the Standard I/O function \texttt{fopen()}?
-    \begin{enumerate}
-        \item A. \texttt{open()} returns a file descriptor (small integer) and provides unbuffered kernel-level access; \texttt{fopen()} returns a \texttt{FILE *} pointer and provides buffered user-space access built on top of \texttt{open()}.
-        \item B. \texttt{open()} can only open text files; \texttt{fopen()} can open both text and binary files.
+    \needspace{6\baselineskip}
+\item What is the fundamental difference between the Unix I/O function \texttt{open()} and the Standard I/O function \texttt{fopen()}?
+    \begin{enumerate}\item A. \texttt{open()} is a system call returning an integer fd; \texttt{fopen()} returns a buffered \texttt{FILE *} built on top of it.
+        \item B. They are identical; \texttt{fopen()} is simply an alias for \texttt{open()} in the C standard library.
         \item C. \texttt{fopen()} is a system call that bypasses the kernel for faster access; \texttt{open()} always traps into the kernel.
         \item D. \texttt{open()} is deprecated in modern POSIX systems; \texttt{fopen()} is the only supported interface.
-        \item E. They are identical; \texttt{fopen()} is simply an alias for \texttt{open()} in the C standard library.
-    \end{enumerate}
+        \item E. \texttt{open()} can only open text files; \texttt{fopen()} can open both text and binary files.\end{enumerate}
 
 \end{enumerate}
 
 \newpage
-\section*{Answer Key \& Explanations (For Instructor Only)}
+\section*{Answer Key}
 \begin{itemize}
     \item \textbf{1. A} - When the parent process opens the file, it creates 1 Descriptor Table (DT) entry (fd 3), 1 Open File Table (OFT) entry (refcnt=1), and 1 v-node table entry. When \texttt{fork()} is called, the child inherits the parent's descriptor table. The child now has its own fd 3 pointing to the \textit{same} OFT entry, incrementing that OFT entry's reference count to 2. When the child explicitly calls \texttt{open()} again, it receives a new file descriptor (fd 4). Because \texttt{open()} was called, a \textit{new} OFT entry is created for this specific access (refcnt=1). However, because it is the exact same underlying file on disk, this new OFT entry points to the \textit{same} existing v-node table entry. Therefore, there are 3 total DT entries (Parent fd 3, Child fd 3, Child fd 4), 2 OFT entries, and 1 v-node entry.
     
-    \item \textbf{2. B} - Standard I/O is highly recommended for disk files because its buffering drastically reduces the number of expensive system calls (which take >10,000 clock cycles). However, Standard I/O has poorly documented restrictions that interact badly with network sockets, so raw Unix I/O (or RIO) must be used for sockets. Furthermore, Standard I/O functions are \textit{not} async-signal-safe, meaning they cannot be safely used inside a signal handler. Only raw Unix I/O functions (like \texttt{write}) are async-signal-safe. Thus, B is the only correct configuration.
+    \item \textbf{2. A} - Standard I/O is highly recommended for disk files because its buffering drastically reduces the number of expensive system calls (which take >10,000 clock cycles). However, Standard I/O has poorly documented restrictions that interact badly with network sockets, so raw Unix I/O (or RIO) must be used for sockets. Furthermore, Standard I/O functions are \textit{not} async-signal-safe, meaning they cannot be safely used inside a signal handler. Only raw Unix I/O functions (like \texttt{write}) are async-signal-safe. Thus, B is the only correct configuration.
     
-    \item \textbf{3. B} - Short counts occur when reading/writing network sockets, reading from terminals, or encountering an EOF during a read. However, as explicitly defined by Unix I/O design principles, short counts \textit{never} occur when writing to local disk files, nor do they occur when reading from local disk files (unless EOF is reached). Option D involves reading past EOF, which will cause a short count. Option B is writing to a disk file, where short counts are impossible.
+    \item \textbf{3. C} - Short counts occur when reading/writing network sockets, reading from terminals, or encountering an EOF during a read. However, as explicitly defined by Unix I/O design principles, short counts \textit{never} occur when writing to local disk files, nor do they occur when reading from local disk files (unless EOF is reached). Option D involves reading past EOF, which will cause a short count. Option B is writing to a disk file, where short counts are impossible.
     
     \item \textbf{4. A} - The \texttt{dup2(oldfd, newfd)} function copies the descriptor table entry of \texttt{oldfd} to \texttt{newfd}. In this case, \texttt{dup2(4, 1)} makes fd 1 point to the exact same OFT entry that fd 4 points to (\texttt{output.txt}). Because fd 1 previously pointed to the terminal OFT entry, that connection is severed, reducing the terminal's OFT reference count from 1 to 0 (which causes the kernel to close it). The \texttt{output.txt} OFT entry gains a new pointer from fd 1, increasing its reference count from 1 to 2.
     
-    \item \textbf{5. C} - By definition in Unix systems, a directory is simply a file whose contents are an array of links mapping filenames to files. Every directory contains at least the \texttt{.} (link to itself) and \texttt{..} (link to parent) entries. Distractor A is false because the kernel does not know the difference between text and binary files. Distractor B is false because text-oriented I/O interprets EOL characters and null bytes, corrupting binary data. Distractor D is false because \texttt{stat} checks the inode metadata, which requires execute permissions on the path directories, but not read permissions on the file itself. Distractor E is false because the kernel never translates file contents; any \texttt{\textbackslash r\textbackslash n} translation is handled by user-level applications, not the kernel.
+    \item \textbf{5. D} - By definition in Unix systems, a directory is simply a file whose contents are an array of links mapping filenames to files. Every directory contains at least the \texttt{.} (link to itself) and \texttt{..} (link to parent) entries. Distractor A is false because the kernel does not know the difference between text and binary files. Distractor B is false because text-oriented I/O interprets EOL characters and null bytes, corrupting binary data. Distractor D is false because \texttt{stat} checks the inode metadata, which requires execute permissions on the path directories, but not read permissions on the file itself. Distractor E is false because the kernel never translates file contents; any \texttt{\textbackslash r\textbackslash n} translation is handled by user-level applications, not the kernel.
 
-    \item \textbf{6. B} - A Linux file is fundamentally defined as a sequence of $m$ bytes. This simple abstraction is powerful because it allows the kernel to represent regular data files, I/O devices (like disk partitions and terminals), and even kernel data structures (like those found in \texttt{/proc}) using the exact same interface. Distractor A is too narrow (excludes binary files and devices). Distractor C defines a directory, not files in general. Distractor D defines a Standard I/O stream. Distractor E mixes up the definition of a file with how it is represented in the kernel's Open File Table.
+    \item \textbf{6. E} - A Linux file is fundamentally defined as a sequence of $m$ bytes. This simple abstraction is powerful because it allows the kernel to represent regular data files, I/O devices (like disk partitions and terminals), and even kernel data structures (like those found in \texttt{/proc}) using the exact same interface. Distractor A is too narrow (excludes binary files and devices). Distractor C defines a directory, not files in general. Distractor D defines a Standard I/O stream. Distractor E mixes up the definition of a file with how it is represented in the kernel's Open File Table.
 
-    \item \textbf{7. C} - The C standard library implements Standard I/O by modeling open files as "streams." A stream is a user-space abstraction that pairs an underlying Unix file descriptor with a memory buffer. This buffering minimizes the number of raw \texttt{read()} and \texttt{write()} system calls (which are extremely expensive in terms of clock cycles) by grabbing blocks of bytes at once. Distractors A, B, and E describe other system structures (file descriptors, OFT, and directories). Distractor D incorrectly associates streams with network sockets, which are actually a scenario where Standard I/O should be avoided.
+    \item \textbf{7. A} - The C standard library implements Standard I/O by modeling open files as "streams." A stream is a user-space abstraction that pairs an underlying Unix file descriptor with a memory buffer. This buffering minimizes the number of raw \texttt{read()} and \texttt{write()} system calls (which are extremely expensive in terms of clock cycles) by grabbing blocks of bytes at once. Distractors A, B, and E describe other system structures (file descriptors, OFT, and directories). Distractor D incorrectly associates streams with network sockets, which are actually a scenario where Standard I/O should be avoided.
 
-    \item \textbf{8. C} - Metadata (data about the file data) includes information such as the device, inode number, protection/permissions, number of hard links, user ID, group ID, and file size. The kernel maintains this per-file metadata in the system-wide v-node table (which contains the \texttt{stat} struct information). Distractor A is incorrect because the Descriptor Table only holds pointers to the OFT. Distractor B is incorrect because the OFT holds instance-specific data like the current file position and reference count, not the file's inherent metadata. Distractors D and E are entirely fabricated concepts.
+    \item \textbf{8. E} - Metadata (data about the file data) includes information such as the device, inode number, protection/permissions, number of hard links, user ID, group ID, and file size. The kernel maintains this per-file metadata in the system-wide v-node table (which contains the \texttt{stat} struct information). Distractor A is incorrect because the Descriptor Table only holds pointers to the OFT. Distractor B is incorrect because the OFT holds instance-specific data like the current file position and reference count, not the file's inherent metadata. Distractors D and E are entirely fabricated concepts.
 
-    \item \textbf{9. B} - A file descriptor is a small non-negative integer that the kernel uses as an index into the per-process descriptor table. Each entry in this table points to an Open File Table entry. File descriptors are process-local (not globally unique) and are assigned by the kernel on each \texttt{open()} call. Option A describes a \texttt{FILE *} pointer (Standard I/O), not a file descriptor.
+    \item \textbf{9. A} - A file descriptor is a small non-negative integer that the kernel uses as an index into the per-process descriptor table. Each entry in this table points to an Open File Table entry. File descriptors are process-local (not globally unique) and are assigned by the kernel on each \texttt{open()} call. Option A describes a \texttt{FILE *} pointer (Standard I/O), not a file descriptor.
 
-    \item \textbf{10. B} - The POSIX specification guarantees that \texttt{open()} returns the lowest-numbered file descriptor not currently open in the process. This is why I/O redirection with \texttt{dup2} and \texttt{close} works predictably. For example, if fd 0 is closed, the next \texttt{open()} will return 0.
+    \item \textbf{10. E} - The POSIX specification guarantees that \texttt{open()} returns the lowest-numbered file descriptor not currently open in the process. This is why I/O redirection with \texttt{dup2} and \texttt{close} works predictably. For example, if fd 0 is closed, the next \texttt{open()} will return 0.
 
-    \item \textbf{11. B} - \texttt{close(fd)} removes the entry from the process's descriptor table and decrements the reference count of the corresponding OFT entry. If the reference count drops to zero (no other descriptors point to it), the OFT entry is deallocated. The v-node entry persists as long as any OFT entry references it. Closing a file descriptor does not delete the file from disk.
+    \item \textbf{11. E} - \texttt{close(fd)} removes the entry from the process's descriptor table and decrements the reference count of the corresponding OFT entry. If the reference count drops to zero (no other descriptors point to it), the OFT entry is deallocated. The v-node entry persists as long as any OFT entry references it. Closing a file descriptor does not delete the file from disk.
 
-    \item \textbf{12. B} - \texttt{read()} returns the actual number of bytes transferred, which may be less than \texttt{n} (a short count). A return of 0 signals EOF. A return of $-1$ signals an error, with \texttt{errno} set accordingly. Option A is the most common student misconception: \texttt{read()} does \emph{not} guarantee transferring all \texttt{n} bytes in a single call.
+    \item \textbf{12. E} - \texttt{read()} returns the actual number of bytes transferred, which may be less than \texttt{n} (a short count). A return of 0 signals EOF. A return of $-1$ signals an error, with \texttt{errno} set accordingly. Option A is the most common student misconception: \texttt{read()} does \emph{not} guarantee transferring all \texttt{n} bytes in a single call.
 
-    \item \textbf{13. B} - The current file position (offset) is stored in the Open File Table entry, not in the descriptor table or v-node. This means that if two file descriptors share the same OFT entry (e.g., after \texttt{fork()} or \texttt{dup2()}), a \texttt{read()} or \texttt{write()} from one will advance the shared offset, affecting the other. Separate \texttt{open()} calls create separate OFT entries with independent offsets.
+    \item \textbf{13. C} - The current file position (offset) is stored in the Open File Table entry, not in the descriptor table or v-node. This means that if two file descriptors share the same OFT entry (e.g., after \texttt{fork()} or \texttt{dup2()}), a \texttt{read()} or \texttt{write()} from one will advance the shared offset, affecting the other. Separate \texttt{open()} calls create separate OFT entries with independent offsets.
 
-    \item \textbf{14. C} - The Linux kernel treats all files as sequences of bytes. It has absolutely no concept of ``text'' vs.\ ``binary.'' The interpretation of those bytes (as ASCII characters, integers, structs, etc.) is entirely up to the application. This is unlike Windows, which historically distinguished text and binary modes in its C runtime.
+    \item \textbf{14. D} - The Linux kernel treats all files as sequences of bytes. It has absolutely no concept of ``text'' vs.\ ``binary.'' The interpretation of those bytes (as ASCII characters, integers, structs, etc.) is entirely up to the application. This is unlike Windows, which historically distinguished text and binary modes in its C runtime.
 
     \item \textbf{15. B} - Network sockets and pipes frequently produce short counts, where \texttt{read}/\texttt{write} transfer fewer bytes than requested. The RIO functions wrap Unix I/O calls in a loop, retrying until the full byte count is transferred, EOF is reached, or an unrecoverable error occurs. This is critical for reliable network programming.
 
-    \item \textbf{16. A} - Every Unix process inherits three open file descriptors: 0 for standard input, 1 for standard output, and 2 for standard error. These are established by the shell before the process begins execution. Shell I/O redirection (\texttt{>}, \texttt{<}, \texttt{2>}) works by manipulating these descriptors before \texttt{execve}.
+    \item \textbf{16. B} - Every Unix process inherits three open file descriptors: 0 for standard input, 1 for standard output, and 2 for standard error. These are established by the shell before the process begins execution. Shell I/O redirection (\texttt{>}, \texttt{<}, \texttt{2>}) works by manipulating these descriptors before \texttt{execve}.
 
-    \item \textbf{17. C} - Line buffering accumulates output in a user-space buffer and flushes it when a newline character (\texttt{'\textbackslash n'}) is written or when the buffer fills up. This is the default mode for \texttt{stdout} when connected to a terminal. Full buffering (default for disk files) only flushes on a full buffer, and unbuffered mode (default for \texttt{stderr}) flushes on every write.
+    \item \textbf{17. A} - Line buffering accumulates output in a user-space buffer and flushes it when a newline character (\texttt{'\textbackslash n'}) is written or when the buffer fills up. This is the default mode for \texttt{stdout} when connected to a terminal. Full buffering (default for disk files) only flushes on a full buffer, and unbuffered mode (default for \texttt{stderr}) flushes on every write.
 
     \item \textbf{18. B} - EOF is a \emph{condition}, not a character. The kernel detects it when \texttt{read()} is called and the current file position is at or beyond the file's size. The \texttt{read()} call returns 0 to indicate this condition. The C constant \texttt{EOF} ($-1$) is a Standard I/O convention, not a byte stored in the file. There is no special byte marking the end of a Unix file.
 
-    \item \textbf{19. B} - After \texttt{fork()}, the child gets a copy of the parent's descriptor table. Each inherited descriptor points to the \emph{same} OFT entry as the parent, and the reference counts are incremented. Because both processes share the same OFT entry, they share the file position. A \texttt{read()} in the child advances the offset seen by the parent. This is distinct from two independent \texttt{open()} calls, which create separate OFT entries.
+    \item \textbf{19. A} - After \texttt{fork()}, the child gets a copy of the parent's descriptor table. Each inherited descriptor points to the \emph{same} OFT entry as the parent, and the reference counts are incremented. Because both processes share the same OFT entry, they share the file position. A \texttt{read()} in the child advances the offset seen by the parent. This is distinct from two independent \texttt{open()} calls, which create separate OFT entries.
 
     \item \textbf{20. A} - \texttt{open()} is a system call that returns a raw integer file descriptor. All I/O through it (\texttt{read}, \texttt{write}) is unbuffered and goes directly to the kernel. \texttt{fopen()} is a C library function that internally calls \texttt{open()}, then wraps the resulting file descriptor in a \texttt{FILE} struct with a user-space buffer, providing the higher-level Standard I/O interface (\texttt{fprintf}, \texttt{fgets}, etc.).
 \end{itemize}

@@ -1,0 +1,413 @@
+\documentclass[9pt]{extarticle}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\begin{document}
+\setlist[enumerate]{nosep, topsep=1pt, itemsep=1pt, partopsep=0pt, parsep=0pt}
+
+
+\begin{center}
+\Large \textbf{HW4}
+\end{center}
+\vspace{0.5cm}
+
+\begin{enumerate}
+
+% Q1
+\needspace{6\baselineskip}
+\item What compiler is used instead of \texttt{gcc} for this assignment, and why?
+\begin{enumerate}\item \texttt{clang} from the LLVM project, because GCC does not support AddressSanitizer.
+        \item \texttt{g++} from the GNU project, because the fuzzer is written in C++.
+        \item \texttt{clang} from the LLVM project, because GCC cannot compile C code with shared memory.
+        \item \texttt{clang} from the LLVM project, because it supports the edge coverage sanitizer \texttt{-fsanitize-coverage=trace-pc-guard} which GCC does not.
+        \item \texttt{gcc} with the \texttt{-fsanitize-coverage} flag, because GCC supports all required sanitizers.\end{enumerate}
+
+% Q2
+\needspace{6\baselineskip}
+\item What is the default number of runner jobs if the \texttt{-j} flag is omitted?
+\begin{enumerate}\item 1
+        \item 8
+        \item 4
+        \item 16
+        \item 2\end{enumerate}
+
+% Q3
+\needspace{6\baselineskip}
+\item The \texttt{-s} flag specifies the seed file. Which statement is true about this flag?
+\begin{enumerate}\item It is optional; without it the fuzzer uses a default seed of \texttt{"hello"}.
+        \item It is required; omitting it causes the program to print the help message to \texttt{stderr} and exit with \texttt{EXIT\_FAILURE}.
+        \item It is optional; without it the fuzzer generates random seeds.
+        \item It is required; omitting it causes the program to print the help message to \texttt{stdout} and exit with \texttt{EXIT\_FAILURE}.
+        \item It is required; omitting it causes a segmentation fault.\end{enumerate}
+
+% Q4
+\needspace{6\baselineskip}
+\item What is the maximum input length enforced by the mutation engine?
+\begin{enumerate}\item 4096
+        \item 512
+        \item 1024
+        \item 2048
+        \item 256\end{enumerate}
+
+% Q5
+\needspace{6\baselineskip}
+\item The dequeue pattern for the input queue specifies how many high-priority inputs are dequeued before one low-priority input?
+\begin{enumerate}\item 5
+        \item 15
+        \item 1
+        \item 3
+        \item 9\end{enumerate}
+
+% Q6
+\needspace{6\baselineskip}
+\item Which IPC mechanism is used for communication between the main fuzzer process and a runner process?
+\begin{enumerate}\item Message queues via \texttt{mq\_open}
+        \item Pipes via the \texttt{pipe} system call
+        \item Signals only
+        \item Unix domain sockets
+        \item Shared memory via \texttt{shm\_open} and \texttt{mmap}\end{enumerate}
+
+% Q7
+\needspace{6\baselineskip}
+\item Which IPC mechanism is used to pass coverage-feedback data from the target program back to the main fuzzer process?
+\begin{enumerate}\item Shared memory via \texttt{shm\_open} and \texttt{mmap}
+        \item TCP sockets
+        \item Pipes via the \texttt{pipe} system call
+        \item Writing to a temporary file on disk
+        \item The target program sends a \texttt{SIGUSR2} with the data encoded in the signal number.\end{enumerate}
+
+% Q8
+\needspace{6\baselineskip}
+\item What is the value of \texttt{COVERAGE\_MAP\_FD} and what is its purpose?
+\begin{enumerate}\item 767; it is used as the port number for the event logger's network socket.
+        \item 767; it is the file descriptor the shared memory is redirected to via \texttt{dup2} so the target program can access coverage data.
+        \item 1023; it is the file descriptor the shared memory is redirected to via \texttt{dup2}.
+        \item 767; it is the size in bytes of the shared memory region.
+        \item 255; it is the file descriptor for the pipe between the runner and the fuzzer.\end{enumerate}
+
+% Q9
+\needspace{6\baselineskip}
+\item The coverage map uses two data structures. What determines whether an input is classified as \textbf{high priority}?
+\begin{enumerate}\item The hashset detects a new path that has not been observed before.
+        \item The input caused the target program to crash.
+        \item The bitmap detects that the input caused a new control-flow edge to be taken that was never previously observed.
+        \item The bitmap and hashset both detect new data simultaneously.
+        \item The input is shorter than all previously observed inputs.\end{enumerate}
+
+% Q10
+\needspace{6\baselineskip}
+\item What determines whether an input is classified as \textbf{low priority}?
+\begin{enumerate}\item The target program exited with a non-zero exit code.
+        \item The hashset detects a new path (set of edges) not previously observed, but no individual new edge was found.
+        \item The input is a duplicate of an existing input in the queue.
+        \item The input is longer than the average input length.
+        \item The bitmap detects a new edge in the CFG.\end{enumerate}
+
+% Q11
+\needspace{6\baselineskip}
+\item The runner process must handle \texttt{SIGALRM}. Why can't the runner simply call \texttt{alarm()} in the child process before \texttt{execvp}?
+\begin{enumerate}\item Because \texttt{alarm()} requires root privileges.
+        \item Because \texttt{execvp} resets the alarm in the child process, so the alarm would be lost.
+        \item Because the child process runs in a different process group.
+        \item Because signals cannot cross process boundaries.
+        \item Because \texttt{alarm()} is not a POSIX function.\end{enumerate}
+
+% Q12
+\needspace{6\baselineskip}
+\item How does the runner process notify the main fuzzer that it has finished executing the target program?
+\begin{enumerate}\item It calls \texttt{fzl\_received\_status} directly.
+        \item It writes the status to the pipe, then sends \texttt{SIGUSR1} to the main process.
+        \item It sends \texttt{SIGUSR1} to the main process, then writes to the pipe.
+        \item It sends \texttt{SIGCHLD} to the parent.
+        \item It writes the status to a shared memory segment.\end{enumerate}
+
+% Q13
+\needspace{6\baselineskip}
+\item Why must the runner write to the pipe \textit{before} sending \texttt{SIGUSR1}?
+\begin{enumerate}\item To create a happens-before relationship: the write completes before the main process attempts to read, preventing a race condition.
+        \item Because the kernel requires this order for signal delivery.
+        \item Because \texttt{SIGUSR1} would be lost if sent before the write.
+        \item Because \texttt{SIGUSR1} cannot be sent while a pipe is open.
+        \item Because the pipe must be full before the signal can be generated.\end{enumerate}
+
+% Q14
+\needspace{6\baselineskip}
+\item Why does the runner process ignore \texttt{SIGPIPE}?
+\begin{enumerate}\item Because the runner never writes to any pipe.
+        \item Because ignoring \texttt{SIGPIPE} improves performance.
+        \item Because the runner redirects all pipes to \texttt{/dev/null}.
+        \item Because the main process only closes its read-end of the pipe during \texttt{runner\_fini}, which terminates the runner manually anyway.
+        \item Because \texttt{SIGPIPE} is not a real signal on Linux.\end{enumerate}
+
+% Q15
+\needspace{6\baselineskip}
+\item Before the runner's child process calls \texttt{execvp} on the target program, what does it redirect \texttt{stdout} and \texttt{stdin} to?
+\begin{enumerate}\item \texttt{stderr}
+        \item A log file in \texttt{/tmp}
+        \item The shared memory region
+        \item \texttt{/dev/null}
+        \item The pipe back to the main fuzzer process\end{enumerate}
+
+% Q16
+\needspace{6\baselineskip}
+\item The \texttt{COVERAGE\_MAP\_SIZE} is defined as 4096. This value represents bits, so the \texttt{mmap} call maps how many bytes?
+\begin{enumerate}\item 256 bytes
+        \item 32768 bytes
+        \item 512 bytes
+        \item 1024 bytes
+        \item 4096 bytes\end{enumerate}
+
+% Q17
+\needspace{6\baselineskip}
+\item Which of the following sanitizers is supported by \texttt{clang} but \textbf{not} by GCC?
+\begin{enumerate}\item UndefinedBehaviorSanitizer (UBSan)
+        \item MemorySanitizer (MSan)
+        \item LeakSanitizer (LSan)
+        \item AddressSanitizer (ASan)
+        \item ThreadSanitizer (TSan)\end{enumerate}
+
+% Q18
+\needspace{6\baselineskip}
+\item Which of the following correctly describes what happens to seed file inputs on their \textit{first pass} through the fuzzer?
+\begin{enumerate}\item They are hashed and used only to initialize the coverage bitmap.
+        \item They are mutated and then sent to runners.
+        \item They are sent directly to runners without mutation.
+        \item They are duplicated into both the high and low priority queues.
+        \item They are discarded after being added to the coverage map.\end{enumerate}
+
+% Q19
+\needspace{6\baselineskip}
+\item The \texttt{INPUT} type is recommended to be implemented as an opaque pointer. What does this mean?
+\begin{enumerate}\item The pointer is encrypted so external code cannot read it.
+        \item The struct definition is hidden in its own \texttt{.c} file so external code cannot access its members directly and must use the provided API.
+        \item The pointer is set to \texttt{NULL} when not in use.
+        \item The pointer is allocated on the stack instead of the heap.
+        \item The pointer is declared as \texttt{void *} to allow generic usage.\end{enumerate}
+
+% Q20
+\needspace{6\baselineskip}
+\item What is the purpose of the \texttt{@@} placeholder in the target program's arguments?
+\begin{enumerate}\item It is replaced with the runner's process ID.
+        \item It indicates which argument is the program name.
+        \item It is replaced by the fuzzer with the input it wants to test on the target program.
+        \item It specifies the file where crash reports are written.
+        \item It tells the fuzzer to skip that argument.\end{enumerate}
+
+% Q21
+\needspace{6\baselineskip}
+\item What type of fuzzer is implemented in this assignment?
+\begin{enumerate}\item A grammar-based generational fuzzer.
+        \item A black-box fuzzer that has no knowledge of the program source code.
+        \item A grey-box, coverage-feedback guided, mutation-based fuzzer.
+        \item A concolic execution fuzzer.
+        \item A white-box fuzzer that performs constraint solving on the source code.\end{enumerate}
+
+% Q22
+\needspace{6\baselineskip}
+\item After a runner process launches the target program and the target terminates, what must the runner do with the alarm before processing results?
+\begin{enumerate}\item Forward the alarm to the main fuzzer process.
+        \item Set a new alarm for twice the original time limit.
+        \item Reset (clear) the alarm so a stale \texttt{SIGALRM} is not received later.
+        \item Nothing; the alarm is automatically cancelled.
+        \item Send \texttt{SIGALRM} to the child process to confirm termination.\end{enumerate}
+
+% Q23
+\needspace{6\baselineskip}
+\item Which of the following is true about the input queue's duplicate handling?
+\begin{enumerate}\item There cannot be duplicate inputs within any queue. If an input already exists in any queue, it is not enqueued.
+        \item Duplicates are removed lazily during dequeue.
+        \item Duplicate inputs are allowed in the same queue but not across queues.
+        \item Duplicate inputs are allowed everywhere; the coverage map handles deduplication.
+        \item The queue has no duplicate handling; it is the caller's responsibility.\end{enumerate}
+
+% Q24
+\needspace{6\baselineskip}
+\item The \texttt{dequeue\_input} function, after dequeuing an input, does what with it before returning?
+\begin{enumerate}\item Increments its mutation state and discards it.
+        \item Removes it permanently from the queue and returns the original.
+        \item Re-enqueues it at the end of the queue it came from and returns a reference (not a copy).
+        \item Frees the input and returns a copy.
+        \item Moves it to the other priority queue.\end{enumerate}
+
+% Q25
+\needspace{6\baselineskip}
+\item Why is the \texttt{pselect} system call recommended for use in the runner process when waiting for input from the fuzzer?
+\begin{enumerate}\item Because \texttt{pselect} is faster than \texttt{read}.
+        \item Because \texttt{pselect} automatically reaps child processes.
+        \item Because \texttt{pselect} can block until either a file descriptor is ready or a signal is received, preventing the runner from missing termination signals during a blocking \texttt{read}.
+        \item Because \texttt{pselect} is the only way to read from a non-blocking pipe.
+        \item Because \texttt{pselect} encrypts the pipe for secure communication.\end{enumerate}
+
+% Q26
+\needspace{6\baselineskip}
+\item What are the three states a runner can be in after it has been launched?
+\begin{enumerate}\item Waiting, Executing, Reporting
+        \item Initialized, Running, Terminated
+        \item Ready, Active, Done
+        \item Idle, Busy, Error
+        \item Queued, Forked, Reaped\end{enumerate}
+
+% Q27
+\needspace{6\baselineskip}
+\item The \texttt{runners\_check\_if\_jobs\_done} function should only be called after the main process receives which signal?
+\begin{enumerate}\item \texttt{SIGPIPE}
+        \item \texttt{SIGCHLD}
+        \item \texttt{SIGALRM}
+        \item \texttt{SIGUSR1}
+        \item \texttt{SIGTERM}\end{enumerate}
+
+% Q28
+\needspace{6\baselineskip}
+\item During \texttt{runner\_init}, the read-end of the pipe that the main process reads from must be set to non-blocking. Which system call and flag are used?
+\begin{enumerate}\item \texttt{pipe2} with \texttt{O\_ASYNC}
+        \item \texttt{fcntl} with \texttt{O\_NONBLOCK}
+        \item \texttt{ioctl} with \texttt{FIONBIO}
+        \item \texttt{setsockopt} with \texttt{SO\_NONBLOCK}
+        \item \texttt{open} with \texttt{O\_NDELAY}\end{enumerate}
+
+% Q29
+\needspace{6\baselineskip}
+\item When the main fuzzer process receives \texttt{SIGINT}, \texttt{SIGTERM}, or \texttt{SIGHUP}, it should:
+\begin{enumerate}\item Fork a new process to handle cleanup asynchronously.
+        \item Send the signal to all runner processes and exit with \texttt{EXIT\_FAILURE}.
+        \item Terminate all runner jobs via \texttt{runners\_fini}, finalize all components, and exit with \texttt{EXIT\_SUCCESS}.
+        \item Immediately call \texttt{\_exit()} without cleanup.
+        \item Ignore the signal and continue fuzzing.\end{enumerate}
+
+% Q30
+\needspace{6\baselineskip}
+\item If the \texttt{-h} flag is provided, the program should:
+\begin{enumerate}\item Print the help message to \texttt{stderr} and exit with \texttt{EXIT\_SUCCESS}.
+        \item Print the help message to \texttt{stdout} and then run the fuzzer normally.
+        \item Ignore it if other valid options are present.
+        \item Print the help message to \texttt{stderr} and exit with \texttt{EXIT\_FAILURE}.
+        \item Print the help message to \texttt{stdout} and exit with \texttt{EXIT\_SUCCESS} without running the fuzzer.\end{enumerate}
+
+% Q31
+\needspace{6\baselineskip}
+\item The \texttt{input\_count} parameter (\texttt{-n} flag) specifies the number of inputs to test. Which of the following is true?
+\begin{enumerate}\item It includes the seed file inputs in the count.
+        \item It limits the number of runner processes that can be created.
+        \item It excludes the seed file inputs; only mutated/generated inputs count toward this limit.
+        \item It specifies the total number of unique paths to discover.
+        \item It sets the maximum size of the input queue.\end{enumerate}
+
+% Q32
+\needspace{6\baselineskip}
+\item What does AddressSanitizer (ASan) detect? Select the best answer.
+\begin{enumerate}\item Signed integer overflow and out-of-bound bitshifts.
+        \item Data races between threads.
+        \item Out-of-bounds memory accesses, use-after-free, and double-free bugs.
+        \item Deadlocks in multithreaded programs.
+        \item Use of uninitialized variables in conditional branches.\end{enumerate}
+
+% Q33
+\needspace{6\baselineskip}
+\item In this fuzzer's architecture, if a target program exits normally, what does the fuzzer do with the input?
+\begin{enumerate}\item Always adds it to the high priority queue.
+        \item Uses the coverage map to determine if the input is high priority, low priority, or should be discarded.
+        \item Writes it to a crash report file.
+        \item Re-sends it to the same runner for a second execution.
+        \item Always discards it.\end{enumerate}
+
+% Q34
+\needspace{6\baselineskip}
+\item The event logging function \texttt{fzl\_runner\_launch} should be called from which process?
+\begin{enumerate}\item The main fuzzer process, after receiving \texttt{SIGUSR1}.
+        \item The main fuzzer process, before calling \texttt{fork}.
+        \item The child process of the runner, immediately before \texttt{execvp}.
+        \item The runner process, after receiving an input.
+        \item The target program, upon starting.\end{enumerate}
+
+% Q35
+\needspace{6\baselineskip}
+\item Which event logging function must be called \textit{first} upon entering \texttt{run\_fuzzer}, and which must be called \textit{last} before returning?
+\begin{enumerate}\item \texttt{fzl\_debug} first; \texttt{fzl\_fini} last.
+        \item \texttt{fzl\_init} first; \texttt{fzl\_fini} last.
+        \item \texttt{fzl\_runner\_init} first; \texttt{fzl\_runner\_fini} last.
+        \item \texttt{fzl\_init} first; \texttt{fzl\_runner\_fini} last.
+        \item \texttt{fzl\_sending\_input} first; \texttt{fzl\_received\_status} last.\end{enumerate}
+
+\end{enumerate}
+
+% ================================================================ %
+\newpage
+\section*{Answer Key}
+
+\begin{itemize}
+
+\item \textbf{1. E} -- The README states LLVM's \texttt{clang} is used because the edge coverage sanitizer \texttt{-fsanitize-coverage=trace-pc-guard} is only supported by \texttt{clang}. Distractor E is wrong because GCC does support ASan.
+
+\item \textbf{2. B} -- \texttt{DEFAULT\_RUNNER\_COUNT} is defined as 4 in \texttt{global.h}.
+
+\item \textbf{3. C} -- The \texttt{-s} flag is required. On any argument parsing error, the help message is written to \texttt{stderr} and the program exits with \texttt{EXIT\_FAILURE}. C is wrong: help goes to \texttt{stderr} on errors (only \texttt{-h} prints to \texttt{stdout}).
+
+\item \textbf{4. B} -- \texttt{Mutation.md} states the maximum input length is 1024.
+
+\item \textbf{5. A} -- The README specifies a pattern of 9 high-priority dequeues before 1 low-priority dequeue.
+
+\item \textbf{6. D} -- Pipes via \texttt{pipe()} are used for IPC between the fuzzer and runner. Shared memory is used between the fuzzer and the target program, not the runner.
+
+\item \textbf{7. C} -- Shared memory via \texttt{shm\_open}/\texttt{mmap} is used so the target program (post-\texttt{execvp}) can write coverage data readable by the main process.
+
+\item \textbf{8. A} -- \texttt{COVERAGE\_MAP\_FD} is 767. The runner uses \texttt{dup2} to redirect the shared memory fd to 767 so after \texttt{execvp}, the target program finds coverage shared memory at fd 767.
+
+\item \textbf{9. A} -- High priority means the bitmap detected a new edge in the CFG never previously observed. The hashset determines low priority (new path).
+
+\item \textbf{10. E} -- Low priority means the hashset detected a new path (combination of edges) not previously seen, but no individual new edge was found by the bitmap.
+
+\item \textbf{11. C} -- \texttt{execvp} resets pending alarms in the new process image. The runner must call \texttt{alarm()} in its own process and forward \texttt{SIGALRM} to the child via \texttt{kill}.
+
+\item \textbf{12. D} -- The runner writes status to the pipe first, then sends \texttt{SIGUSR1}. D is the most common mistake---reversing the order would create a race condition.
+
+\item \textbf{13. C} -- Writing before signaling creates a happens-before relationship ensuring the main process reads valid data from the pipe after receiving \texttt{SIGUSR1}.
+
+\item \textbf{14. A} -- The main process only closes its pipe during \texttt{runner\_fini}, which terminates the runner via \texttt{SIGTERM} anyway.
+
+\item \textbf{15. E} -- Both \texttt{stdout} and \texttt{stdin} are redirected to \texttt{/dev/null} via \texttt{dup2} before \texttt{execvp}.
+
+\item \textbf{16. A} -- 4096 bits / 8 = 512 bytes. This is confirmed in \texttt{coverage.c}: \texttt{mmap(NULL, COVERAGE\_MAP\_SIZE / 8, ...)}.
+
+\item \textbf{17. A} -- The README explicitly states ``GCC supports ASan and UBSan. However, it does not support MSan.''
+
+\item \textbf{18. B} -- Seed inputs are not mutated on their first pass; they are sent directly to runners as-is.
+
+\item \textbf{19. A} -- An opaque pointer hides the struct definition in its own \texttt{.c} file, forcing external code to use the provided API functions.
+
+\item \textbf{20. E} -- The \texttt{@@} placeholder is replaced by the fuzzer with the input being tested.
+
+\item \textbf{21. E} -- The README describes it as a grey-box, coverage-feedback guided, mutation-based fuzzer.
+
+\item \textbf{22. D} -- The runner must clear/reset the alarm after the child terminates so a stale \texttt{SIGALRM} doesn't fire later and cause undefined behavior.
+
+\item \textbf{23. D} -- The README states ``there cannot be duplicate inputs within any queue'' and enqueue functions only enqueue if the input is not already in any queue.
+
+\item \textbf{24. B} -- \texttt{dequeue\_input} re-enqueues the input and returns a reference, not a copy.
+
+\item \textbf{25. A} -- \texttt{pselect} blocks until either the fd is ready or a signal arrives, preventing the runner from being stuck in a blocking \texttt{read} when a termination signal arrives.
+
+\item \textbf{26. B} -- The three runner states are Ready (waiting for input), Active (executing target), and Done (status sent but not yet received by fuzzer).
+
+\item \textbf{27. C} -- \texttt{runners\_check\_if\_jobs\_done} should only be called after receiving \texttt{SIGUSR1}, which indicates a runner has written results to its pipe.
+
+\item \textbf{28. C} -- \texttt{fcntl} with the \texttt{O\_NONBLOCK} flag is used so reads from the pipe do not block.
+
+\item \textbf{29. E} -- On receiving these signals, the fuzzer terminates runners, finalizes all components, and exits with \texttt{EXIT\_SUCCESS}.
+
+\item \textbf{30. D} -- \texttt{-h} prints help to \texttt{stdout} and exits with \texttt{EXIT\_SUCCESS} without running the fuzzer.
+
+\item \textbf{31. A} -- The \texttt{input\_count} excludes seed file inputs; it only counts mutated/generated inputs.
+
+\item \textbf{32. E} -- ASan detects out-of-bounds accesses, use-after-free, double-free, etc. A describes UBSan; B describes MSan.
+
+\item \textbf{33. E} -- On normal exit, the fuzzer consults the coverage map to classify the input as high priority, low priority, or discard.
+
+\item \textbf{34. D} -- \texttt{fzl\_runner\_launch} is called from the child process of the runner, immediately before \texttt{execvp}.
+
+\item \textbf{35. C} -- \texttt{fzl\_init} is the first call in \texttt{run\_fuzzer}; \texttt{fzl\_fini} is the last call before returning.
+
+\end{itemize}
+
+\end{document}
